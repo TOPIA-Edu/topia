@@ -50,13 +50,16 @@
 <body>
 <header>
   <b>TOPIA 차량 노선 관리</b><span id="meta">불러오는 중…</span>
-  <div class="tabs"><button data-v="map" class="on">노선 지도</button><button data-v="users">사용자 관리</button><button data-v="trips">운행 기록</button><button data-v="sync">CM 동기화</button></div>
+  <div class="tabs"><button data-v="map" class="on">노선 지도</button><button data-v="users">사용자 관리</button><button data-v="trips">운행 기록</button><button data-v="extras">명단 외 탑승</button><button data-v="sync">CM 동기화</button></div>
 </header>
 <div id="err" class="hide"></div>
 <main id="vMap">
   <aside>
     <h4>호차 (클릭해서 켜기/끄기)</h4>
     <div class="cars" id="cars"></div>
+    <h4>도로 경로</h4>
+    <div style="font-size:13px;color:#6b7487;line-height:1.6" id="routeInfo"></div>
+    <p style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0"><button class="cp" id="routeBtn">도로 경로 다시 계산</button><label style="font-size:13px"><input type="checkbox" id="showFrom"> 하원 경로 보기</label></p>
     <h4>확인이 필요한 정류장</h4>
     <div id="issues"></div>
     <h4>범례</h4>
@@ -94,6 +97,12 @@
   <p><button class="cp" id="tplSave">문구 저장</button> <span id="tplMsg" style="font-size:13px;color:#6b7487"></span></p>
 </div>
 </section>
+<section id="vExtras" class="panel hide"><div class="box" style="max-width:1200px">
+  <h3 style="margin-top:0">명단 외 탑승 확인 <small id="exCount" style="color:#6b7487;font-weight:400"></small></h3>
+  <p style="font-size:13px;color:#6b7487">기사님·보조교사가 탑승 명단에 없는 학생을 태웠을 때 남긴 기록입니다. CM 차량 탑승 정보가 빠진 학생이면 CM에 추가한 뒤 <b>CM 추가함</b>, 그날만 탄 경우면 <b>일회성</b>, 이름을 잘못 적은 경우면 <b>잘못 입력</b>으로 처리해 주세요. CM에 추가했으면 CM 동기화 버튼을 다시 눌러 명단을 갱신해 주세요.</p>
+  <p style="font-size:13px"><label><input type="checkbox" id="exAll"> 처리 끝난 것도 보기</label> <span id="logLink"></span></p>
+  <div style="overflow:auto"><table><thead><tr><th>일시</th><th>호차</th><th>구분</th><th>정류장</th><th>학생</th><th>메모</th><th>입력</th><th>상태</th><th>처리</th></tr></thead><tbody id="exRows"></tbody></table></div>
+</div></section>
 <section id="vTrips" class="panel hide"><div class="box" style="max-width:1200px">
   <h3 style="margin-top:0">최근 운행 기록 <small style="color:#6b7487;font-weight:400">최근 50건 · 6개월 지나면 자동 삭제</small></h3>
   <p style="font-size:13px;color:#6b7487">[도착]·[학원 도착]·중간 시작을 누른 시각과 위치입니다. <b>정류장 거리</b>가 크면 정류장 위치가 실제와 다르거나, 도착 전에 누른 경우예요. 전체 기록은 시트 '운행기록' 탭에 있습니다.</p>
@@ -134,7 +143,8 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   $("#vMap").classList.toggle("hide", b.dataset.v!=="map");
   $("#vUsers").classList.toggle("hide", b.dataset.v!=="users");
   $("#vTrips").classList.toggle("hide", b.dataset.v!=="trips");
-  if((b.dataset.v==="users"||b.dataset.v==="trips") && !U) userOp({ op:"list" });
+  $("#vExtras").classList.toggle("hide", b.dataset.v!=="extras");
+  if((b.dataset.v==="users"||b.dataset.v==="trips"||b.dataset.v==="extras") && !U) userOp({ op:"list" });
   $("#vSync").classList.toggle("hide", b.dataset.v!=="sync");
   if(b.dataset.v==="map" && map) map.relayout();
 });
@@ -160,6 +170,8 @@ fetch(`${API_URL}?a=admin&k=${encodeURIComponent(k)}`).then(r=>r.json()).then(re
     el.onclick = () => { if(map) { map.setLevel(3); map.panTo(new kakao.maps.LatLng(s.lat,s.lng)); } };
     $("#issues").appendChild(el);
   });
+  const rc = (D.routes||[]).length, km = (D.routes||[]).filter(r=>r.dir==="to").reduce((a,r)=>a+r.dist,0)/1000;
+  $("#routeInfo").innerHTML = !D.hasKakaoKey ? '<b style="color:#e5484d">카카오 REST API 키가 없어요.</b> 시트 \'설정\' 탭의 KAKAO_REST_KEY 값에 넣어 주세요.' : rc ? `저장된 경로 ${rc}개 · 등원 전체 ${km.toFixed(1)}km. 정류장이 바뀌면 기사님 화면을 열 때 자동으로 다시 계산돼요.` : "아직 계산된 경로가 없어요. 아래 버튼을 눌러 주세요.";
   // 비교 중인 구글 지도
   $("#mapLink").href = `https://www.google.com/maps/d/viewer?mid=${D.mapMid}`; $("#mapLink").textContent = D.mapMid;
   // 로그
@@ -180,6 +192,15 @@ $("#mapBtn").onclick = () => {
     if(res.ok) setTimeout(()=>location.reload(), 3000);
   }).catch(e => $("#mapMsg").textContent = "실패: " + e);
 };
+$("#routeBtn").onclick = () => {
+  if(!confirm("모든 호차의 등원·하원 도로 경로를 카카오 길찾기로 다시 계산할까요? (30초~1분)")) return;
+  $("#routeInfo").textContent = "계산 중… (30초~1분)";
+  fetch(`${API_URL}?a=admin&do=routes&k=${encodeURIComponent(k)}`).then(r=>r.json()).then(res => {
+    if(!res.ok) return $("#routeInfo").textContent = res.error;
+    $("#routeInfo").textContent = (res.data.logs[0]||{})["내용"] || "완료"; D.routes = res.data.routes; draw();
+  }).catch(e => $("#routeInfo").textContent = "실패: " + e);
+};
+$("#showFrom").onchange = () => draw();
 $("#gBtn").onclick = () => {
   $("#gMsg").textContent = "비교 중… (10초 정도 걸려요)";
   fetch(`${API_URL}?a=admin&do=google&k=${encodeURIComponent(k)}`).then(r=>r.json()).then(res => {
@@ -200,6 +221,15 @@ function loadMap(){
   });
   document.head.appendChild(sc);
 }
+function decodePoly(s){
+  const out = []; let i = 0, la = 0, lg = 0;
+  while(i < s.length){
+    let b, sh = 0, rs = 0; do { b = s.charCodeAt(i++) - 63; rs |= (b & 31) << sh; sh += 5; } while(b >= 32); la += (rs & 1) ? ~(rs >> 1) : (rs >> 1);
+    sh = 0; rs = 0; do { b = s.charCodeAt(i++) - 63; rs |= (b & 31) << sh; sh += 5; } while(b >= 32); lg += (rs & 1) ? ~(rs >> 1) : (rs >> 1);
+    out.push([la / 1e5, lg / 1e5]);
+  }
+  return out;
+}
 let objs = [];
 function draw(fit){
   if(!map) return;
@@ -212,7 +242,9 @@ function draw(fit){
     const S = D.stops.filter(s=>s.car===c).sort((a,b)=>a.seq-b.seq);
     const path = S.map(s=>new kakao.maps.LatLng(s.lat,s.lng));
     path.forEach(p=>b.extend(p));
-    objs.push(new kakao.maps.Polyline({map, path, strokeWeight:3, strokeColor:col, strokeOpacity:.75}));
+    const rt = (D.routes||[]).find(r=>r.car===c && r.dir===($("#showFrom").checked?"from":"to"));
+    if(rt) objs.push(new kakao.maps.Polyline({map, path:decodePoly(rt.poly).map(q=>new kakao.maps.LatLng(q[0],q[1])), strokeWeight:4, strokeColor:col, strokeOpacity:.8}));
+    else objs.push(new kakao.maps.Polyline({map, path, strokeWeight:3, strokeColor:col, strokeOpacity:.75, strokeStyle:"shortdash"}));
     S.forEach(s => {
       const p = new kakao.maps.LatLng(s.lat,s.lng);
       const pin = new kakao.maps.CustomOverlay({map, position:p, yAnchor:.5, content:`<div class="pin" style="background:${col}" title="${s.n}">${c.replace("호","")}-${s.seq}</div>`});
@@ -260,8 +292,17 @@ function renderUsers(){
     });
     tb.appendChild(tr);
   });
+  renderExtras();
   $("#tRows").innerHTML = (U.trips||[]).length ? U.trips.map(r => `<tr><td style="white-space:nowrap">${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td><td>${esc(r[7])}</td><td>${esc(r[8])}</td><td>${r[9]?esc(r[9])+". ":""}${esc(r[10])}</td><td>${r[13]?esc(r[13])+"m":"-"}</td><td style="${+r[14]>200?"color:#c62828;font-weight:700":""}">${r[14]!==""?esc(r[14])+"m":(r[11]?"":"GPS 없음")}</td></tr>`).join("") : '<tr><td colspan="10" style="color:#6b7487">아직 기록이 없습니다.</td></tr>';
 }
+function renderExtras(){
+  const all = U.extras || [], L = $("#exAll").checked ? all : all.filter(e => e.status === "확인 전");
+  $("#exCount").textContent = `확인 전 ${all.filter(e=>e.status==="확인 전").length}건`;
+  $("#logLink").innerHTML = U.boardLogId ? `· 전체 탑승 체크 기록: <a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${esc(U.boardLogId)}">탑승기록 시트</a>` : "";
+  $("#exRows").innerHTML = L.length ? L.map(e => `<tr><td style="white-space:nowrap">${esc(e.at)}</td><td>${esc(e.car)}</td><td>${esc(e.dir)}</td><td>${esc(e.stop)}</td><td><b>${esc(e.nm)}</b></td><td>${esc(e.memo)}</td><td>${esc(e.by)} (${esc(e.role)})</td><td>${esc(e.status)}${e.note?`<br><small style="color:#6b7487">${esc(e.note)}</small>`:""}</td><td style="white-space:nowrap">${["CM 추가함","일회성","잘못 입력"].map(s=>`<button class="cp" data-id="${esc(e.id)}" data-s="${s}">${s}</button>`).join("")}</td></tr>`).join("") : '<tr><td colspan="9" style="color:#6b7487">확인할 항목이 없습니다.</td></tr>';
+  $("#exRows").querySelectorAll("button").forEach(b => b.onclick = () => { const note = b.dataset.s === "CM 추가함" ? (prompt("메모 (선택)", "") ?? "") : ""; userOp({ op:"extra", id:b.dataset.id, status:b.dataset.s, note }).catch(er=>alert(er.message)); });
+}
+$("#exAll").onchange = () => U && renderExtras();
 $("#selAll").onchange = e => { (U?U.users:[]).forEach(u => e.target.checked ? sel.add(u.id) : sel.delete(u.id)); renderUsers(); };
 $("#uAdd").onclick = () => {
   const body = { op:"add", name:$("#uName").value.trim(), role:$("#uRole").value, cars:$("#uCars").value.replace(/\s/g,""), phone:$("#uPhone").value.replace(/\D/g,""), memo:$("#uMemo").value.trim() };

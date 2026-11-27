@@ -59,6 +59,33 @@
   .navs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
   .navs button{height:46px;border-radius:12px;background:var(--p-soft);color:var(--p);font-weight:800;font-size:14px}
   #map{height:200px;border-radius:var(--r);margin-top:12px;background:var(--line);overflow:hidden}
+  #vRun{display:flex;flex-direction:column}
+  #vRun.nv .guide,#vRun.nv .mapwrap{order:-1}
+  #vRun.nv .runhead{order:-2}
+  #vRun.nv #map{height:48vh;min-height:300px}
+  .mapwrap{position:relative}
+  .mapwrap .me{position:absolute;right:10px;bottom:10px;z-index:5;height:40px;padding:0 14px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:14px;color:var(--p)}
+  .guide{display:flex;align-items:center;gap:12px;background:#1f4fd8;color:#fff;border-radius:18px;padding:14px 14px;margin-top:12px;box-shadow:0 6px 18px rgba(31,79,216,.28)}
+  .guide .gi{flex:none;width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}
+  .guide .gt{flex:1;min-width:0}.guide b{display:block;font-size:22px;font-weight:800;line-height:1.25}.guide small{display:block;font-size:14px;opacity:.9;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .guide button{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);font-size:20px}
+  .guide.warn{background:#b45309}
+  .mkme{width:20px;height:20px;border-radius:50%;background:#1f4fd8;border:4px solid #fff;box-shadow:0 0 0 6px rgba(31,79,216,.25),0 1px 4px rgba(0,0,0,.4)}
+  .stu{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .stu .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px}
+  .stu .hd b{color:var(--ok);font-size:16px;flex:none}
+  .srow{display:flex;align-items:center;gap:8px;padding:5px 0}
+  .srow .sb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:50px;border-radius:14px;border:2px solid var(--line);padding:0 12px;font-size:17px;font-weight:700;text-align:left;background:var(--card)}
+  .srow .sb i{font-style:normal;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--line);color:var(--sub);flex:none}
+  .srow .sb.on{border-color:var(--ok);background:var(--ok-soft)}.srow .sb.on i{background:var(--ok);color:#fff}
+  .srow .sb.no{opacity:.6}.srow .sb.no i{background:var(--sub);color:#fff}
+  .srow .sb small{margin-left:auto;font-size:11px;font-weight:700;color:var(--sub)}
+  .srow a{flex:none;height:50px;min-width:54px;border-radius:14px;background:var(--p-soft);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;text-decoration:none;padding:0 10px}
+  .stu .add{width:100%;height:44px;border-radius:12px;border:2px dashed var(--line);color:var(--sub);font-weight:700;margin-top:6px}
+  .stu .unas{margin-top:10px;font-size:13px;color:var(--sub)}
+  .sheet input{width:100%;height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;padding:0 12px;margin-top:8px}
+  .stops .t .ok{color:var(--ok)}
+  .btn.pulse{animation:pl 1.2s infinite}@keyframes pl{50%{transform:scale(1.03);box-shadow:0 0 0 8px rgba(14,159,110,.25)}}
   .stops{list-style:none;margin:12px 0 0;padding:0;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
   .stops li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
   .stops li:last-child{border-bottom:0}
@@ -147,9 +174,11 @@
       <div class="nm" id="nowNm"></div>
       <div class="eta" id="nowEta"></div>
       <div class="prog" id="prog"></div>
-      <div class="navs" id="navs"><button id="naviOne">🧭 이 정류장 안내</button><button id="naviMulti">🧭 다음 4곳 묶어서</button></div>
+      <div class="stu hide" id="stu"></div>
+      <div class="navs" id="navs"><button id="reroute">↻ 경로 다시 찾기</button><button id="naviMulti">카카오내비로 열기</button></div>
     </div>
-    <div id="map"></div>
+    <div class="guide hide" id="guide"><div class="gi" id="gIcon">↑</div><div class="gt"><b id="gTxt">경로 준비 중</b><small id="gSub"></small></div><button id="voice" aria-label="음성 안내">🔊</button></div>
+    <div class="mapwrap"><div id="map"></div><button class="me hide" id="meBtn">◎ 내 위치</button></div>
     <ul class="stops" id="stops"></ul>
     <div class="hint">정류장을 누르면 그 정류장부터 시작할 수 있어요</div>
     <button class="undo" id="undo">이전 정류장으로 되돌리기</button>
@@ -281,8 +310,8 @@ function selectCar(i){
   $("#today").textContent = `${now.getMonth()+1}월 ${now.getDate()}일 (${todayDay}) · ${ME.name}`;
   const cb = $("#cars"); cb.innerHTML = ""; cb.classList.toggle("hide", ME.cars.length<2);
   ME.cars.forEach((c,j)=>{ const b=document.createElement("button"); b.className="chip"+(j===i?" on":""); b.textContent=c.car; b.onclick=()=>selectCar(j); cb.appendChild(b); });
-  renderDays();
-  if(st.live){ const r = trips(todayDay).find(x=>x.id===st.live.id); if(r){ run=r; idx=st.live.idx; mode = st.live.mode || mode; return showRun(); } }
+  loadB(); renderDays();
+  if(st.live){ const r = trips(todayDay).find(x=>x.id===st.live.id); if(r){ run=r; idx=st.live.idx; mode = st.live.mode || mode; if(ME.role === "보조교사") mode = "check"; showRun(); pollBoard(); return navStart(true); } }
   showList();
 }
 
@@ -291,8 +320,8 @@ function trips(d){
   const m = {};
   D.runs.filter(r => r.days.includes(d)).forEach(r => {
     const s = r.dir==="to" ? (r.times[0] || r.cls) : r.cls, k = r.dir + s;
-    if(!m[k]) m[k] = { id:k, dir:r.dir, start:s, cls:r.cls, times:r.times, grps:[] };
-    m[k].grps.push(r.grp);
+    if(!m[k]) m[k] = { id:k, dir:r.dir, start:s, cls:r.cls, times:r.times, grps:[], clss:[] };
+    m[k].grps.push(r.grp); if(!m[k].clss.includes(r.cls)) m[k].clss.push(r.cls);
   });
   return Object.values(m).sort((a,b)=>min(a.start)-min(b.start));
 }
@@ -305,6 +334,8 @@ function nextTrip(list){ const cur=now.getHours()*60+now.getMinutes(); const ope
 function tripLabel(r){ return `${ap(r.start)} ${hm12(r.start)} ${r.dir==="to"?"등원":"하원"}`; }
 function showList(){
   show("vList");
+  const aide = ME.role === "보조교사"; if(aide) mode = "check";
+  $("#modes").classList.toggle("hide", aide); $("#modes").previousElementSibling.classList.toggle("hide", aide);
   document.querySelectorAll("#modes button").forEach(b => { b.classList.toggle("on", b.dataset.m===mode); b.onclick=()=>{ mode=b.dataset.m; LS.set("topia-mode",mode); showList(); }; });
   const list = trips(day), isToday = day===todayDay, nx = isToday ? nextTrip(list) : null;
   $("#listTitle").textContent = `${isToday?"오늘의":day+"요일"} 운행 · ${list.length}회`;
@@ -325,9 +356,9 @@ function showList(){
 function total(){ return stopsOf(run).length + (run.dir==="to" ? 1 : 0); }
 function target(i){ const S=stopsOf(run); if(i<S.length) return S[i]; return run.dir==="to" ? { n:SCHOOL.n, lat:SCHOOL.lat, lng:SCHOOL.lng, school:true } : null; }
 function begin(r, from){
-  run = r; idx = from || 0; st.live = { id:r.id, idx, mode }; save();
+  run = r; idx = from || 0; st.live = { id:r.id, idx, mode }; save(); setRoute(null); follow = true;
   logTrip({ event: from ? "중간시작" : "운행시작", t: target(idx) });
-  showRun(); if(mode==="navi") navi(idx);
+  speak(""); showRun(); navStart(true); pollBoard();
 }
 function showRun(){
   show("vRun"); startTrack();
@@ -339,27 +370,39 @@ function showRun(){
   $("#nowEta").textContent = (!t.school && run.dir==="to" && run.times[idx]) ? `도착 예정 ${ap(run.times[idx])} ${hm12(run.times[idx])}` : (t.school ? "학원 앞에 도착하면 [학원 도착]을 눌러 주세요" : "");
   $("#prog").innerHTML = Array.from({length:N},(_,i)=>`<i class="${i<idx?"d":i===idx?"c":""}"></i>`).join("");
   $("#navs").classList.toggle("hide", mode!=="navi");
-  $("#naviMulti").classList.toggle("hide", N - idx < 2);
+  $("#vRun").classList.toggle("nv", mode==="navi");
+  $("#guide").classList.toggle("hide", mode!=="navi");
   const rows = S.map((s,i)=>({s,i})).concat(run.dir==="to" ? [{ s:{ n:SCHOOL.n }, i:S.length, sc:true }] : []);
-  $("#stops").innerHTML = rows.map(({s,i,sc})=>`<li data-i="${i}" class="${i<idx?"d":i===idx?"c":""}${sc?" sc":""}"><span class="no">${i<idx?"✓":sc?"🏫":i+1}</span><span>${clean(s.n)}</span><span class="t">${!sc&&run.dir==="to"&&run.times[i]?hm12(run.times[i]):""}${s.cnt!=null?`<span class="cnt">${s.cnt}명</span>`:""}</span></li>`).join("");
+  $("#stops").innerHTML = rows.map(({s,i,sc})=>{ const L = sc ? [] : stuAt(i), c = L.filter(x=>bst(x)==="on").length;
+    return `<li data-i="${i}" class="${i<idx?"d":i===idx?"c":""}${sc?" sc":""}"><span class="no">${i<idx?"✓":sc?"🏫":i+1}</span><span>${clean(s.n)}</span><span class="t">${!sc&&run.dir==="to"&&run.times[i]?hm12(run.times[i]):""}${L.length?`<span class="cnt">${c?`<span class="ok">✓${c}</span>/`:""}${L.length}명</span>`:""}</span></li>`; }).join("");
+  renderStu();
   document.querySelectorAll("#stops li").forEach(li => li.onclick = () => askStartHere(+li.dataset.i));
   $("#undo").classList.toggle("hide", idx===0);
   const last = idx === N-1;
-  const label = t.school ? "🏫 학원 도착" : (mode==="check" ? "도착" : (last ? "도착 · 운행 종료" : "도착 · 다음 안내"));
-  dock([{ cls:"btn ok"+(mode==="check"?" huge":""), html: label + (mode==="check" && !t.school ? ` <small>${clean(t.n)}</small>` : ""), fn: arrive }]);
+  const label = t.school ? "🏫 학원 도착" : (last ? "도착 · 운행 종료" : "도착");
+  dock([{ cls:"btn ok huge", html: label + (!t.school ? ` <small>${clean(t.n)}</small>` : ""), fn: () => arrive() }]);
   drawMap(); window.scrollTo({ top:0 });
 }
 function askStartHere(i){
   if(i===idx) return;
   const t = target(i);
   sheet(`<b>여기서부터 시작할까요?</b><p><b>${clean(t.n)}</b>부터 운행을 이어갑니다.${i>idx?` 앞의 정류장 ${i-idx}곳은 건너뛴 것으로 기록돼요.`:""}</p>`,
-    [{ cls:"btn", html:"여기서부터 시작", fn:()=>{ closeSheet(); idx=i; st.live.idx=idx; save(); logTrip({ event:"중간시작", t }); showRun(); if(mode==="navi") navi(idx); } },
+    [{ cls:"btn", html:"여기서부터 시작", fn:()=>{ closeSheet(); idx=i; st.live.idx=idx; save(); logTrip({ event:"중간시작", t }); showRun(); navStart(true); } },
      { cls:"btn ghost", html:"취소", fn:closeSheet }]);
 }
 let busy = false;
-function arrive(){
-  if(busy) return; busy = true;
+function arrive(skipCheck){
+  if(busy) return;
   const t = target(idx);
+  const left = t.school ? [] : stuAt(idx).filter(x => !bst(x));
+  if(!skipCheck && left.length){
+    const word = run.dir==="to" ? "탑승" : "하차";
+    return sheet(`<b>체크하지 않은 학생 ${left.length}명</b><p>${left.map(x=>esc(x.nm)).join(", ")}</p>`,
+      [{ cls:"btn", html:`모두 ${word} 안 함으로 기록하고 도착`, fn:()=>{ closeSheet(); sendBoard(left.map(x=>({ x, status:"미"+word })), idx); left.forEach(x=>B[bkey(x)]="no"); saveB(); arrive(true); } },
+       { cls:"btn ghost", html:"체크 없이 도착", fn:()=>{ closeSheet(); arrive(true); } },
+       { cls:"btn ghost", html:"돌아가서 체크하기", fn:closeSheet }]);
+  }
+  busy = true;
   const btn = $("#dockIn button"); if(btn){ btn.disabled = true; btn.innerHTML = "위치 확인 중…"; }
   getPos().then(pos => {
     busy = false;
@@ -373,7 +416,7 @@ function arrive(){
 }
 function advance(){
   const N = total();
-  if(idx < N-1){ idx++; st.live.idx = idx; save(); showRun(); if(mode==="navi") navi(idx); return; }
+  if(idx < N-1){ idx++; st.live.idx = idx; save(); showRun(); navStart(false); return; }
   finish();
 }
 function finish(){
@@ -391,8 +434,10 @@ function finish(){
 }
 $("#undo").onclick = () => { if(idx>0){ idx--; st.live.idx=idx; save(); showRun(); } };
 $("#toList").onclick = () => { day = todayDay; renderDays(); showList(); };
-$("#naviOne").onclick = () => navi(idx);
 $("#naviMulti").onclick = () => navi(idx, true);
+$("#reroute").onclick = () => tryReroute(false);
+$("#voice").onclick = () => { voiceOn = !voiceOn; LS.set("topia-voice", voiceOn); $("#voice").textContent = voiceOn ? "🔊" : "🔇"; if(voiceOn) speak("음성 안내를 켭니다"); };
+$("#meBtn").onclick = () => { follow = true; $("#meBtn").classList.add("hide"); if(me && map) { map.setLevel(3); map.panTo(new kakao.maps.LatLng(me.lat, me.lng)); } };
 
 /* ---------- 카카오내비 (경유지 최대 3곳) ---------- */
 function navi(i, multi){
@@ -443,7 +488,7 @@ function trkAdd(lat, lng, acc, force){
 }
 function startTrack(){
   if(watchId!=null || !navigator.geolocation) return;
-  watchId = navigator.geolocation.watchPosition(p => trkAdd(p.coords.latitude, p.coords.longitude, p.coords.accuracy), () => {}, { enableHighAccuracy:true, maximumAge:3000, timeout:20000 });
+  watchId = navigator.geolocation.watchPosition(p => { trkAdd(p.coords.latitude, p.coords.longitude, p.coords.accuracy); onPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy); }, () => {}, { enableHighAccuracy:true, maximumAge:2000, timeout:20000 });
   keepAwake();
 }
 function stopTrack(){
@@ -471,6 +516,195 @@ function flush(){
 }
 window.addEventListener("online", flush);
 
+/* ---------- 정류장별 학생 탑승·하차 체크 ---------- */
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const norm = n => clean(n).replace(/\s/g, "");
+let B = {}, pollT = null, showUnas = false;
+let EX = LS.get("topia-ex", []);   // 명단 외 학생 [{nm, seq, rk}]
+function runKey(){ return `${ymd(now)}|${run.id}`; }
+function bkey(x){ return `${runKey()}|${x.id || ("x:" + x.nm)}`; }
+function bst(x){ return B[bkey(x)] || ""; }          // "" | "on" | "no"
+function BKEY(){ return `topia-board-${ymd(now)}-${D.car}`; }
+function saveB(){ LS.set(BKEY(), B); }
+function loadB(){ B = LS.get(BKEY(), {}); EX = EX.filter(e => String(e.rk).indexOf(ymd(now)) === 0); LS.set("topia-ex", EX); mergeB(D.board || {}); }
+function mergeB(state){
+  Object.keys(state).forEach(k => { const v = state[k]; B[k] = /^미/.test(v.s) ? "no" : "on";
+    if(v.x){ const p = k.split("|x:"), rk = p[0], nm = p[1]; if(nm && !EX.some(e => e.rk === rk && e.nm === nm)) EX.push({ nm, seq: (+v.seq || 1) - 1, rk }); } });
+  LS.set("topia-ex", EX);
+}
+function rosterOf(r){ return (D.roster || []).filter(o => o.dir === r.dir && o.days.includes(todayDay) && (r.clss || [r.cls]).includes(o.cls)); }
+function stuAt(i){
+  if(!run) return []; const t = target(i); if(!t || t.school) return [];
+  const seen = {}, out = [];
+  rosterOf(run).forEach(o => o.stops.forEach(s => { if(s.n && norm(s.n) === norm(t.n)) s.students.forEach(x => { if(!seen[x.id]){ seen[x.id] = 1; out.push(x); } }); }));
+  EX.filter(e => e.rk === runKey() && e.seq === i).forEach(e => out.push({ nm:e.nm, x:1 }));
+  return out;
+}
+function unassigned(){
+  const names = stopsOf(run).map(s => norm(s.n)), seen = {}, out = [];
+  rosterOf(run).forEach(o => o.stops.forEach(s => { if(!s.n || !names.includes(norm(s.n))) s.students.forEach(x => { if(!seen[x.id]){ seen[x.id] = 1; out.push(x); } }); }));
+  return out;
+}
+function renderStu(){
+  const box = $("#stu"), t = target(idx);
+  if(!t || t.school || !(D.roster || []).length){ box.classList.add("hide"); return; }
+  const aide = ME.role === "보조교사", L = stuAt(idx), word = run.dir==="to" ? "탑승" : "하차", c = L.filter(x=>bst(x)==="on").length;
+  const row = x => { const s = bst(x);
+    const tel = aide && !x.x ? (x.pph ? `<a href="tel:${esc(x.pph)}">학부모</a>` : "") + (x.ph && x.ph !== x.pph ? `<a href="tel:${esc(x.ph)}">학생</a>` : "") : "";
+    return `<div class="srow"><button class="sb ${s}" data-k="${esc(bkey(x))}"><i>${s==="on"?"✓":s==="no"?"✕":""}</i>${esc(x.nm)}${x.x?"<small>명단 외</small>":s==="no"?`<small>${word} 안 함</small>`:""}</button>${tel}</div>`; };
+  const un = unassigned();
+  box.innerHTML = `<div class="hd"><span>${word} 체크 · 한 번 누르면 ✓, 두 번 누르면 ${word} 안 함</span><b>${c}/${L.length}</b></div>`
+    + (L.length ? L.map(row).join("") : `<div class="unas">이 정류장에 등록된 학생이 없어요.</div>`)
+    + `<button class="add" id="addStu">+ 명단에 없는 학생 ${word}</button>`
+    + (un.length ? `<div class="unas"><button id="unasBtn" style="text-decoration:underline;color:var(--sub)">정류장이 지정되지 않은 학생 ${un.length}명 ${showUnas?"▾":"▸"}</button></div>${showUnas?un.map(row).join(""):""}` : "");
+  box.classList.remove("hide");
+  const all = L.concat(un);
+  box.querySelectorAll(".sb").forEach(b => b.onclick = () => { const x = all.find(y => bkey(y) === b.dataset.k); if(x) toggleStu(x); });
+  $("#addStu").onclick = addExtra;
+  const ub = $("#unasBtn"); if(ub) ub.onclick = () => { showUnas = !showUnas; renderStu(); };
+}
+function toggleStu(x){
+  const word = run.dir==="to" ? "탑승" : "하차", s = bst(x), nx = s === "" ? "on" : s === "on" ? "no" : "";
+  if(nx) B[bkey(x)] = nx; else delete B[bkey(x)];
+  saveB(); sendBoard([{ x, status: nx === "on" ? word : nx === "no" ? "미" + word : "취소" }], idx); showRun();
+  if(navigator.vibrate) navigator.vibrate(15);
+}
+function addExtra(){
+  const word = run.dir==="to" ? "탑승" : "하차";
+  sheet(`<b>명단에 없는 학생 ${word}</b><p>${esc(clean(target(idx).n))} · 학원에서 CM 명단을 확인해요.</p><input id="exNm" placeholder="학생 이름" autocomplete="off"><input id="exMemo" placeholder="메모 (예: 친구 집에서 탑승, 반 이름)" autocomplete="off">`,
+    [{ cls:"btn", html:`${word} 기록`, fn:()=>{ const nm = $("#exNm").value.trim(); if(!nm) return $("#exNm").focus();
+        EX.push({ nm, seq:idx, rk:runKey() }); LS.set("topia-ex", EX); const x = { nm, x:1 }; B[bkey(x)] = "on"; saveB();
+        sendBoard([{ x, status:word, memo:$("#exMemo").value.trim() }], idx); closeSheet(); showRun(); toast(`${nm} ${word} 기록 · 관리자에게 전달돼요`); } },
+     { cls:"btn ghost", html:"취소", fn:closeSheet }]);
+  setTimeout(()=>{ const i = $("#exNm"); if(i) i.focus(); }, 100);
+}
+function sendBoard(list, i){
+  const t = target(i), q = LS.get("topia-q", []);
+  q.push({ action:"board", car:D.car, dir:run.dir, run:runKey(), seq: t && !t.school ? i+1 : "", stop: t ? clean(t.n) : "",
+    items: list.map(o => ({ sid: o.x.id || "", nm: o.x.nm, status: o.status, extra: !!o.x.x, memo: o.memo || "" })), lat: me && me.lat, lng: me && me.lng, at: Date.now() });
+  LS.set("topia-q", q); flush();
+}
+function pollBoard(){
+  clearInterval(pollT); if(!(D.roster || []).length) return;
+  pollT = setInterval(() => {
+    if(!st.live || document.hidden || !session) return;
+    api({ action:"boardstate", session, car:D.car }).then(r => { if(r.ok){ const before = JSON.stringify(B) + EX.length; mergeB(r.data.state || {}); if(JSON.stringify(B) + EX.length !== before){ saveB(); if(!$("#vRun").classList.contains("hide")) showRun(); } } }).catch(()=>{});
+  }, 20000);
+}
+
+/* ---------- 전체 경유지 길안내 (카카오모빌리티 경로 + 휴대폰 GPS) ---------- */
+let R = null, legCache = {}, me = null, meMk = null, follow = true, kakaoEv = false, offCnt = 0, lastReroute = 0, rerouting = false, spoken = {};
+let voiceOn = LS.get("topia-voice", true);
+const OFF_M = 60, ARRIVE_M = 60;
+function baseRoute(){ const r = D && D.routes && D.routes[run.dir]; return r && r.legs ? r : null; }
+function setRoute(r){ R = r; legCache = {}; spoken = {}; offCnt = 0; }
+function decodePoly(s){
+  const out = []; let i = 0, la = 0, lg = 0;
+  while(i < s.length){
+    let b, sh = 0, rs = 0; do { b = s.charCodeAt(i++) - 63; rs |= (b & 31) << sh; sh += 5; } while(b >= 32); la += (rs & 1) ? ~(rs >> 1) : (rs >> 1);
+    sh = 0; rs = 0; do { b = s.charCodeAt(i++) - 63; rs |= (b & 31) << sh; sh += 5; } while(b >= 32); lg += (rs & 1) ? ~(rs >> 1) : (rs >> 1);
+    out.push([la / 1e5, lg / 1e5]);
+  }
+  return out;
+}
+function project(pts, cum, lat, lng){
+  const kx = Math.cos(lat * Math.PI / 180) * 111320, ky = 110540; let best = { dist: 1e9, along: 0 };
+  for(let j = 0; j + 1 < pts.length; j++){
+    const ax = (pts[j][1]-lng)*kx, ay = (pts[j][0]-lat)*ky, bx = (pts[j+1][1]-lng)*kx, by = (pts[j+1][0]-lat)*ky;
+    const dx = bx-ax, dy = by-ay, L2 = dx*dx + dy*dy; let t = L2 ? -(ax*dx + ay*dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+    const px = ax + t*dx, py = ay + t*dy, d = Math.sqrt(px*px + py*py);
+    if(d < best.dist) best = { dist: d, along: cum[j] + t * Math.sqrt(L2) };
+  }
+  if(pts.length === 1) best = { dist: distM(lat, lng, pts[0][0], pts[0][1]), along: 0 };
+  return best;
+}
+function legOf(i){
+  if(!R || !R.legs) return null; const k = i - R.off; if(k < 0 || k >= R.legs.length) return null;
+  if(!legCache[k]){
+    const pts = decodePoly(R.legs[k].p), cum = [0];
+    for(let j = 1; j < pts.length; j++) cum.push(cum[j-1] + distM(pts[j-1][0], pts[j-1][1], pts[j][0], pts[j][1]));
+    const len = cum[cum.length-1] || 1;
+    const gs = (R.guides || []).filter(g => g.s === k && g.g && !/경유지|목적지|출발지/.test(g.g) && !(g.t >= 100)).map(g => Object.assign({}, g, { at: project(pts, cum, g.lat, g.lng).along }));
+    legCache[k] = { k, pts, cum, len, gs, t: R.legs[k].t || len / 8 };
+  }
+  return legCache[k];
+}
+function navStart(first){
+  if(mode !== "navi" || !run) return;
+  if(first || !R) setRoute(baseRoute());
+  if(!legOf(idx)) tryReroute(true);   // 1번 정류장까지 가는 길(등원)이나 경로가 없을 때는 현재 위치에서 새로 찾기
+  navUpdate(); drawMap();
+}
+function tryReroute(auto){
+  if(rerouting || (auto && Date.now() - lastReroute < 45000)) return;
+  rerouting = true; lastReroute = Date.now();
+  if(!auto) toast("현재 위치에서 경로를 다시 찾는 중…");
+  (me ? Promise.resolve(me) : getPos()).then(pos => {
+    if(!pos){ rerouting = false; if(!auto) toast("현재 위치를 확인할 수 없어요"); navUpdate(); return; }
+    return api({ action:"reroute", session, car:D.car, dir:run.dir, idx, lat:pos.lat, lng:pos.lng }).then(r => {
+      rerouting = false;
+      if(r.ok && r.data && r.data.legs){ setRoute(r.data); if(!auto) toast("경로를 다시 찾았어요"); drawMap(); }
+      else if(!auto) toast(r.error || "경로를 찾지 못했어요");
+      navUpdate();
+    });
+  }).catch(() => { rerouting = false; navUpdate(); });
+}
+const fmtD = m => m >= 1000 ? (m/1000).toFixed(1) + "km" : Math.max(10, Math.round(m/10)*10) + "m";
+function arrow(t){ return /유턴|U턴/.test(t) ? "↶" : /좌회전|왼쪽|좌측/.test(t) ? "←" : /우회전|오른쪽|우측/.test(t) ? "→" : "↑"; }
+function speak(t){
+  try { if(!window.speechSynthesis) return; if(!t){ speechSynthesis.speak(new SpeechSynthesisUtterance("")); return; }
+    if(!voiceOn) return; const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+}
+function setGuide(icon, txt, sub, warn){ $("#gIcon").textContent = icon; $("#gTxt").textContent = txt; $("#gSub").textContent = sub || ""; $("#guide").classList.toggle("warn", !!warn); }
+function onPos(lat, lng, acc){
+  me = { lat, lng, acc };
+  if(!run || !st.live) return;
+  drawMe();
+  if(mode === "navi") navUpdate();
+}
+function drawMe(){
+  if(!map || !me || !window.kakao) return;
+  const p = new kakao.maps.LatLng(me.lat, me.lng);
+  if(!meMk) meMk = new kakao.maps.CustomOverlay({ map, position:p, yAnchor:.5, zIndex:10, content:'<div class="mkme"></div>' }); else meMk.setPosition(p);
+  if(mode === "navi" && follow){ if(map.getLevel() > 4) map.setLevel(3); map.panTo(p); }
+}
+function navUpdate(){
+  if(mode !== "navi" || !run) return;
+  $("#voice").textContent = voiceOn ? "🔊" : "🔇";
+  const t = target(idx); if(!t) return;
+  const name = clean(t.n), L = legOf(idx), btn = $("#dockIn button");
+  if(!me){ setGuide("◎", "위치 확인 중…", `${name}(으)로 안내합니다`); return; }
+  if(!L){
+    const d = distM(me.lat, me.lng, t.lat, t.lng);
+    setGuide("↗", `${name}까지 ${fmtD(d)}`, rerouting ? "경로를 찾는 중…" : "도로 경로가 없어요 · [카카오내비로 열기]를 눌러 주세요", !rerouting);
+    if(btn) btn.classList.toggle("pulse", d <= ARRIVE_M); return;
+  }
+  const pr = project(L.pts, L.cum, me.lat, me.lng);
+  if(pr.dist > OFF_M && (me.acc ?? 99) < 50){
+    if(++offCnt >= 3){
+      if(!rerouting && Date.now() - lastReroute >= 45000){ offCnt = 0; setGuide("↻", "경로를 벗어났어요", "현재 위치에서 다시 찾는 중…", true); speak("경로를 벗어났습니다. 다시 찾습니다."); tryReroute(true); }
+      else setGuide("↻", "경로를 벗어났어요", `${clean(t.n)}까지 직선 ${fmtD(distM(me.lat, me.lng, t.lat, t.lng))} · [경로 다시 찾기]`, true);
+      return;
+    }
+  } else offCnt = 0;
+  const rem = Math.max(0, L.len - pr.along), mins = Math.max(1, Math.round(L.t * rem / L.len / 60));
+  const g = L.gs.find(x => x.at > pr.along + 8);
+  if(rem <= ARRIVE_M){
+    setGuide("🚏", `${name} 도착`, "정차 후 [도착]을 눌러 주세요");
+    if(!spoken["arr" + idx]){ spoken["arr" + idx] = 1; speak(`${name}에 도착했습니다.`); }
+  } else if(g && g.at - pr.along < rem - 30){
+    const dg = g.at - pr.along;
+    setGuide(arrow(g.g), `${fmtD(dg)} 앞 ${g.g}`, `${g.n ? g.n + " · " : ""}${name}까지 ${fmtD(rem)} · 약 ${mins}분`);
+    const key = L.k + ":" + Math.round(g.at);
+    if(dg <= 300 && dg > 120 && !spoken[key + "f"]){ spoken[key + "f"] = 1; speak(`${Math.round(dg/50)*50}미터 앞에서 ${g.g}입니다`); }
+    if(dg <= 60 && !spoken[key + "n"]){ spoken[key + "n"] = 1; speak(g.g); }
+  } else {
+    setGuide("🚏", `${name}까지 ${fmtD(rem)}`, `약 ${mins}분 · 다음 정류장`);
+    if(rem <= 200 && !spoken["near" + idx]){ spoken["near" + idx] = 1; speak(`잠시 후 ${name}입니다`); }
+  }
+  if(btn) btn.classList.toggle("pulse", rem <= ARRIVE_M);
+}
+
 /* ---------- 지도 ---------- */
 function drawMap(){
   if(!window.kakao || !kakao.maps){ loadMap(); return; }
@@ -479,8 +713,16 @@ function drawMap(){
   const N = total(), b = new kakao.maps.LatLngBounds(), path=[];
   for(let i=0;i<N;i++){ const s=target(i), p=new kakao.maps.LatLng(s.lat,s.lng); path.push(p); b.extend(p);
     marks.push(new kakao.maps.CustomOverlay({ map, position:p, yAnchor:.5, content:`<div class="mk ${s.school?"s":i<idx?"d":i===idx?"c":""}">${s.school?"학원":i+1}</div>` })); }
-  marks.push(new kakao.maps.Polyline({ map, path, strokeWeight:3, strokeColor:"#1f4fd8", strokeOpacity:.5, strokeStyle:"shortdash" }));
-  map.relayout(); map.setBounds(b,24,24,24,24); setTimeout(()=>{ map.relayout(); map.setBounds(b,24,24,24,24); },300);
+  const R0 = R || baseRoute();
+  if(R0){
+    R0.legs.forEach((lg,k) => { const ti = k + R0.off, pts = decodePoly(lg.p).map(q=>new kakao.maps.LatLng(q[0],q[1]));
+      marks.push(new kakao.maps.Polyline({ map, path:pts, strokeWeight: ti===idx?7:5, strokeColor: ti<idx?"#94a3b8":"#1f4fd8", strokeOpacity: ti===idx?.95:(ti<idx?.6:.45) })); });
+  } else marks.push(new kakao.maps.Polyline({ map, path, strokeWeight:3, strokeColor:"#1f4fd8", strokeOpacity:.5, strokeStyle:"shortdash" }));
+  if(!kakaoEv){ kakaoEv = true; kakao.maps.event.addListener(map, "dragstart", () => { if(mode==="navi"){ follow = false; $("#meBtn").classList.remove("hide"); } }); }
+  meMk = null; drawMe();
+  map.relayout();
+  if(mode==="navi" && me && follow){ map.setLevel(3); map.setCenter(new kakao.maps.LatLng(me.lat, me.lng)); setTimeout(()=>map.relayout(),300); }
+  else { map.setBounds(b,24,24,24,24); setTimeout(()=>{ map.relayout(); map.setBounds(b,24,24,24,24); },300); }
 }
 function loadMap(){
   if(document.getElementById("kmap")) return;

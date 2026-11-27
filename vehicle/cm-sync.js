@@ -39,6 +39,26 @@
   }
   say("노선 DB로 보내는 중…");
   await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ key: KEY, dir, rows }) });
-  say(`완료: ${dir === "to" ? "등원" : "하원"} ${rows.length}개 운행을 보냈습니다. 결과는 시트 '이력' 탭에서 확인하세요.`);
+  // 탑승 명단: 운행별 정류장·학생 (CM API, 읽기만 함)
+  let nStu = 0;
+  try {
+    const ck = document.cookie.split(";").map(c => c.trim()).find(c => c.startsWith("__TOPIA_CAMPUS_ACCESS_TOKEN="));
+    const tok = decodeURIComponent(ck.split("=").slice(1).join("="));
+    const get = p => fetch("https://campus-api.topiaenglishzone.co.kr/v1/" + p, { headers: { Authorization: "Bearer " + tok } }).then(r => r.json()).then(j => j.data || j);
+    const DAY = ["일", "월", "화", "수", "목", "금", "토", "일"];
+    const list = (await get(`vehicle/status?page=1&limit=500&vehicleOperationTypeCode=vehicleOperationType:${dir === "to" ? "toSchool" : "fromSchool"}`)).list || [];
+    const roster = [];
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i], op = it.vehicleOperationObj; if (!op) continue;
+      say(`${dir === "to" ? "등원" : "하원"} 탑승 명단 읽는 중… ${i + 1} / ${list.length}`);
+      const d = await get(`vehicle/status/passenger/${op.id}/${it.busId}`);
+      const stops = (d.passengerList || []).map(p => ({ seq: p.sequcnce ?? p.sequence ?? 0, n: p.name || "", students: (p.studentObjList || []).map(s => ({ id: s.examineeId, nm: s.name, ph: s.studentHp || "", pph: s.parentHp || "" })) }));
+      stops.forEach(s => nStu += s.students.length);
+      roster.push({ car: it.carNumber, opId: op.id, days: (op.operationDateNumList || []).map(n => DAY[n]).join(","), cls: op.classTime, stops });
+    }
+    say("탑승 명단 보내는 중…");
+    await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ key: KEY, kind: "roster", dir, rows: roster }) });
+  } catch (e) { alert("탑승 명단을 읽지 못했습니다: " + e); }
+  say(`완료: ${dir === "to" ? "등원" : "하원"} ${rows.length}개 운행 · 탑승 학생 ${nStu}명을 보냈습니다. 결과는 시트 '이력' 탭에서 확인하세요.`);
   setTimeout(() => box.remove(), 8000);
 })();
