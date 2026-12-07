@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CM 학적부 상세 · 강사 학적부 팝업 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#5b67f1;--pri-d:#4652d6;--pink:#e9467a;--line:#e3e5ea;--txt:#222;--sub:#777;--bg:#f4f5fb;--soft:#eef0ff;--early:#2e9d6b;--late:#d9822b;--full:#5b67f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',sans-serif;color:var(--txt);background:var(--bg);font-size:14px}
+.top{height:50px;background:var(--pri);color:#fff;display:flex;align-items:center;padding:0 18px;gap:26px;position:sticky;top:0;z-index:5}
+.top b{font-weight:500;font-size:16px;margin-right:20px}
+.top span{font-size:14px;opacity:.95}
+.layout{display:flex}
+.side{width:200px;background:#fff;min-height:calc(100vh - 50px);border-right:1px solid var(--line);padding:14px 0}
+.side div{padding:9px 24px;color:#444}
+.side .on{color:var(--pri);font-weight:500}
+.side .sub{padding-left:42px;font-size:13px}
+main{flex:1;padding:20px}
+.card{background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px}
+h2{font-size:17px;font-weight:500;margin:0 0 14px}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs div{padding:8px 34px;color:#555}
+.tabs .on{color:var(--pri);border-bottom:2px solid var(--pri)}
+table.list{width:100%;border-collapse:collapse;font-size:13px}
+table.list th,table.list td{border-bottom:1px solid var(--line);padding:10px 6px;text-align:center}
+table.list th{color:#555;font-weight:500}
+.btn{border:0;border-radius:4px;padding:6px 12px;font-family:inherit;font-size:12px;cursor:pointer}
+.btn-p{background:var(--pri);color:#fff}
+.btn-o{background:#fff;border:1px solid var(--pink);color:var(--pink);width:170px;padding:7px}
+.btn-y{background:#f1b44c;color:#fff}
+.btn-g{background:#fff;border:1px solid #c9cdf7;color:var(--pri)}
+.btn-g:disabled{color:#bbb;border-color:#e2e2e2;cursor:not-allowed}
+.scn{position:fixed;left:14px;bottom:14px;background:#222;color:#fff;border-radius:10px;padding:12px 14px;font-size:12px;z-index:40;width:280px;line-height:1.6}
+.scn b{color:#ffd66b}
+.scn label{display:flex;gap:6px;align-items:center;cursor:pointer}
+/* modal */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20;align-items:flex-start;justify-content:center;padding:32px 0}
+.dim.show{display:flex}
+.modal{background:#fff;width:min(1680px,calc(100vw - 64px));max-height:calc(100vh - 48px);border-radius:6px;display:flex;flex-direction:column}
+.mh{padding:18px 22px 6px;font-size:16px}
+.mb{overflow:auto;padding:4px 30px 20px}
+.mf{padding:12px 22px;text-align:right;border-top:1px solid #f0f0f0}
+.mf a{margin-left:26px;color:#333;cursor:pointer}.mf a.ok{color:var(--pri)}
+h3{font-size:16px;font-weight:500;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+h3 .tag{font-size:11px;background:var(--soft);color:var(--pri);border-radius:10px;padding:2px 8px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 18px}
+.f label{display:block;font-size:11px;color:var(--sub);margin-bottom:3px}
+.f div{border-bottom:1px solid #999;padding:3px 0 5px;min-height:26px}
+.f a{color:var(--pri);cursor:pointer;text-decoration:none;border-bottom:1px dashed var(--pri)}
+.new{outline:2px dashed #ff9fbf;outline-offset:8px;border-radius:4px;margin-top:22px}
+.newlbl{display:inline-block;background:var(--pink);color:#fff;font-size:11px;border-radius:3px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+/* date bar */
+.datebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f7f8fd;border:1px solid #e4e7fb;border-radius:6px;padding:10px 14px}
+.datebar input{font-family:inherit;font-size:13px;padding:5px 8px;border:1px solid #c9cdf7;border-radius:4px}
+.resolved{font-size:13px;color:#333}
+.resolved b{color:var(--pri);font-weight:500}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 2px 10px;font-size:13px}
+.sum span{color:var(--sub);margin-right:5px}
+.sum a{color:var(--pri);cursor:pointer;border-bottom:1px dashed var(--pri)}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:500;color:#fff;margin-left:3px}
+.p4{background:var(--full)}.pE{background:var(--early)}.pL{background:var(--late)}
+/* timetable */
+table.tt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+table.tt th,table.tt td{border:1px solid var(--line);text-align:center;vertical-align:middle}
+table.tt thead th{background:#fafbff;font-weight:500;padding:5px 2px;font-size:13px}
+table.tt th.pcol{width:92px;background:#fafbff}
+table.tt td.per{background:#fafbff;padding:3px 2px;font-size:12px;font-weight:500;white-space:nowrap}
+table.tt td.per small{color:var(--sub);font-weight:400;font-size:11px;margin-left:3px}
+table.tt td.c{height:34px;padding:3px}
+table.tt .off{background:#f6f6f7}
+table.tt td.today{box-shadow:inset 0 0 0 2px var(--pri)}
+table.tt thead th.today{background:var(--soft);color:var(--pri);box-shadow:inset 0 0 0 2px var(--pri)}
+.les{border-radius:4px;padding:4px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.les.k4{background:#eef0ff}.les.kE{background:#e8f6ef}.les.kL{background:#fdf1e4}
+.les b{font-weight:500}
+.les a{color:var(--pri);cursor:pointer;text-decoration:none;border-bottom:1px dashed var(--pri)}
+.les i{font-style:normal;color:#888}
+.etabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:6px}
+.etabs div{padding:8px 12px;font-size:13px;color:#555;cursor:pointer}
+.etabs .on{color:var(--pri);border-bottom:2px solid var(--pri)}
+table.memo,table.hist{width:100%;border-collapse:collapse;font-size:13px}
+table.memo td,table.memo th,table.hist td,table.hist th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.hist th,table.memo th{color:#555;font-weight:500}
+.sechd{display:flex;justify-content:space-between;align-items:center}
+.legend{display:flex;gap:16px;font-size:12px;color:#555;margin:8px 2px 0;flex-wrap:wrap}
+.legend em{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.msg{border:1px dashed #cfd3ea;border-radius:6px;padding:26px;text-align:center;color:#666;background:#fbfbfe}
+.msg b{display:block;color:#333;font-weight:500;margin-bottom:4px}
+/* vehicle */
+table.vt{width:100%;border-collapse:collapse;font-size:13px}
+table.vt th,table.vt td{border:1px solid var(--line);padding:9px 8px;text-align:left}
+table.vt th{background:#fafbff;font-weight:500;text-align:center}
+table.vt td.d{text-align:center;font-weight:500;width:110px}
+.chip{display:inline-block;border-radius:4px;padding:2px 8px;font-size:12px}
+.chip.no{background:#f1f1f3;color:#888}.chip.stop{background:#fff2e3;color:#c36a12}
+.vt .time{color:var(--pri);font-weight:500;margin-left:6px}
+.contacts{margin-top:8px;font-size:12px;color:#555;line-height:1.8}
+.novehicle{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;color:#666;background:#fafafa}
+.legacy{opacity:.55}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:6px;font-size:13px;z-index:60;display:none}
+/* spec */
+.spec{margin-top:18px}
+.spec h4{margin:16px 0 6px;font-size:14px;font-weight:500;color:var(--pri)}
+.spec li{margin:3px 0;line-height:1.6}
+.spec pre{background:#1f2330;color:#e8eaf6;border-radius:6px;padding:12px;font-size:12px;overflow:auto;line-height:1.5}
+
+.vcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.vcard{border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.vcard h5{margin:0 0 8px;font-size:14px;font-weight:500;display:flex;justify-content:space-between}
+.vcard dl{display:grid;grid-template-columns:90px 1fr;gap:5px 8px;margin:0;font-size:13px}
+.vcard dt{color:var(--sub)}.vcard dd{margin:0}
+.vcard.none{color:#999;background:#fafafa}
+.vcard a{color:var(--pri);cursor:pointer;font-size:12px}
+.sm{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none;align-items:center;justify-content:center}
+.sm.show{display:flex}
+.smb{background:#fff;border-radius:6px;width:min(760px,94vw);max-height:92vh;overflow:auto;padding:20px 24px}
+.smb h4{margin:0 0 14px;font-size:16px;font-weight:500}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.fld select{width:100%;padding:7px;border:1px solid #c9ccd6;border-radius:4px;font-family:inherit}
+.fld select:disabled{background:#f3f3f3}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{border:1px solid #c9ccd6;border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer;color:#555;display:inline-flex;gap:4px;align-items:center}
+.chips input{margin:0}
+.smf{text-align:right;margin-top:14px}
+.smf .btn{margin-left:8px;padding:7px 16px}
+.note{font-size:12px;color:#888;line-height:1.6}
+.viewsw{position:sticky;top:50px;z-index:4;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:0;padding:0 20px}
+.viewsw div{padding:10px 18px;cursor:pointer;color:#555;font-size:14px}
+.viewsw .on{color:var(--pri);border-bottom:2px solid var(--pri);font-weight:500}
+/* mypage mobile */
+#mp{display:none;padding:24px;gap:28px;flex-wrap:wrap;justify-content:center}
+.phone{width:375px;border:10px solid #1d1d1f;border-radius:34px;background:#fff;height:700px;overflow:hidden;position:relative;font-size:13px}
+.scr{height:100%;overflow:auto}
+.mph{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #eee;font-weight:700;color:#8e2d14;position:sticky;top:0;background:#fff;z-index:2}
+.mph span{color:#333;font-weight:400;font-size:12px}
+.mpc{padding:18px 16px 90px}
+.mpc h2{font-size:21px;margin:4px 0 14px}
+.mptabs{display:flex;gap:6px;margin-bottom:14px}
+.mptabs div{border:1px solid #ddd;border-radius:14px;padding:5px 12px;font-size:12px;cursor:pointer}
+.mptabs .on{background:#a53e1e;border-color:#a53e1e;color:#fff}
+table.mpt{width:100%;border-collapse:collapse;border-top:2px solid #999}
+table.mpt th{background:#f5f5f5;font-weight:400;color:#555;width:96px;padding:10px 6px;border-bottom:1px solid #eee;text-align:center}
+table.mpt td{padding:10px 8px;border-bottom:1px solid #eee;text-align:center}
+.wk{border:1px solid #f0d9cf;background:#fff8f5;border-radius:8px;padding:12px;margin-bottom:16px}
+.wk b{font-weight:700;color:#8e2d14;font-size:13px}
+.wk table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+.wk th,.wk td{padding:6px 4px;border-bottom:1px solid #f0e3dd;text-align:center}
+.wk th{color:#8a6a5e;font-weight:500}
+.mpbtn{background:#8e2d14;color:#fff;border:0;border-radius:4px;padding:9px 14px;font-family:inherit;font-size:13px;cursor:pointer}
+.mprow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.2);padding:18px 16px 22px;display:none;z-index:5}
+.sheet.show{display:block}
+.sheet h4{margin:0 0 12px;font-size:16px}
+.cap{font-size:12px;color:#666;margin:2px 0 12px;line-height:1.6}
+.anno{max-width:360px;font-size:13px;line-height:1.7;color:#333}
+.anno h3{margin:0 0 8px}
+.anno li{margin-bottom:6px}
+
+.vc2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vk{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fff}
+.vk.none{background:#fafafa;color:#999}
+.vk .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.vk .dir{font-size:12px;font-weight:500;border-radius:4px;padding:2px 8px;color:#fff}
+.vk .dir.in{background:var(--pri)}.vk .dir.out{background:#2e9d6b}
+.vk .bus{font-size:16px;font-weight:500}
+.vk .area{font-size:12px;color:#999}
+.vk .hd a{margin-left:auto;font-size:12px;color:var(--pri);cursor:pointer}
+.vk .stop{font-size:14px;margin-bottom:12px}
+.vk .stop span{font-size:12px;color:#888;margin-right:6px}
+.vk .days{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.vk .dy{border:1px solid #e3e6f5;border-radius:6px;padding:6px 12px;text-align:center;min-width:86px;background:#f8f9ff}
+.vk .dy b{display:block;font-size:12px;color:#555;font-weight:500}
+.vk .dy strong{display:block;font-size:18px;font-weight:500;color:var(--pri);line-height:1.3}
+.vk.o .dy strong{color:#2e9d6b}.vk.o .dy{background:#f5fbf8;border-color:#d8efe4}
+.vk .dy small{font-size:11px;color:#999}
+.vk .dy.na{background:#f4f4f5;border-color:#eee}.vk .dy.na strong{font-size:13px;color:#999;padding:4px 0}
+.vk .dy.nr strong{color:#c36a12}
+.vk .body{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-start}.vk .body>div{min-width:0}
+.vk .staff{font-size:12px;color:#666;line-height:1.7;padding-top:4px}
+.dimf{opacity:.5}
+
+#tp{padding:20px;background:#efefef;min-height:calc(100vh - 92px)}
+.tpbar{max-width:1100px;margin:0 auto 12px;display:flex;gap:10px;align-items:center;font-size:13px}
+.tpwin{background:#fff;margin:0 auto;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);padding:22px 24px;max-width:1100px}
+.tpwin.mob{max-width:390px;padding:14px}
+.tptop{display:flex;gap:18px}
+.tpwin.mob .tptop{flex-direction:column}
+.tpph{width:120px;flex:none;text-align:center}
+.tpph .img{width:120px;height:150px;background:#eef0f4;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.tpph button{margin-top:8px;background:#8e2d14;color:#fff;border:0;border-radius:3px;padding:5px 14px;font-size:12px}
+.kvw{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;min-width:0}
+.tpwin.mob .kvw{grid-template-columns:1fr}
+table.kv{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px}
+table.kv th{background:#f3f3f3;font-weight:500;color:#555;width:42%;padding:6px;border:1px solid #e5e5e5;text-align:center}
+table.kv td{padding:6px;border:1px solid #e5e5e5;text-align:center}
+table.kv caption{font-size:12px;font-weight:700;background:#fafafa;border:1px solid #e5e5e5;border-bottom:0;padding:6px}
+.tpsec{margin-top:16px;border:2px dashed #ff9fbf;border-radius:6px;padding:14px}
+.tpsec h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.tpwin .datebar{padding:8px 10px}
+.tpwin table.tt td.c{height:30px}
+.tpwin.mob table.tt{font-size:11px}
+.tpwin.mob .les{white-space:normal}
+.tpwin.mob table.tt .off{display:none}
+.tpwin.mob table.tt th.pcol{width:70px}
+.tpwin.mob .vc2{grid-template-columns:1fr}
+.tpwin .les a{pointer-events:none;border:0;color:#333}
+.tpmemo{margin-top:16px;font-size:12px;color:#555}
+
+.st{font-size:11px;border-radius:10px;padding:2px 8px;font-weight:500}
+.st.on{background:#e6f6ee;color:#1f8a5b}.st.off{background:#f1f1f3;color:#888}
+.sibs{margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:#777}
+.sib{border:1px solid #c9cdf7;background:#fff;color:var(--pri);border-radius:14px;padding:3px 10px;cursor:pointer;font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.sib:hover{background:var(--soft)}
+.sib .st{padding:1px 6px}
+.back{display:inline-flex;gap:4px;align-items:center;font-size:13px;color:var(--pri);cursor:pointer;margin-right:10px;border:1px solid #c9cdf7;border-radius:4px;padding:2px 8px}
+
+
+/* ===== v4: 프로필 카드 ===== */
+.pc{display:flex;gap:22px;padding:18px 20px;border-radius:10px;border:1px solid #dfe5ff;background:#f4f7ff;margin-top:4px}
+.pc.s-hyu{background:#fffaee;border-color:#f3e2b5}
+.pc.s-out{background:#f4f4f5;border-color:#e2e2e6}
+.pc.s-out .pcv,.pc.s-out .pnm{color:#6b6b72}
+.pc.s-pre{background:#eefaf6;border-color:#cfeee2}
+.pph{width:120px;flex:none;text-align:center}
+.pph .img{width:120px;height:150px;border-radius:8px;background:#e9ecf3;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.pph .img img{width:100%;height:100%;object-fit:cover}
+.pc.s-out .pph .img{filter:grayscale(1);opacity:.75}
+.pmain{flex:1;min-width:0}
+.prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pnm{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.pnm small{font-size:15px;font-weight:400;color:#777;margin-left:4px}
+.bdg{font-size:12px;font-weight:500;border-radius:12px;padding:3px 10px;white-space:nowrap}
+.bdg.b-on{background:#1f9d63;color:#fff}
+.bdg.b-hyu{background:#e58a1f;color:#fff}
+.bdg.b-out{background:#8a8a93;color:#fff}
+.bdg.b-pre{background:#3f7be0;color:#fff}
+.bdg.b-hyu-pre{background:#fff;color:#c4701a;border:1px solid #f0c48c}
+.clsc{font-size:13px;font-weight:500;color:var(--pri);background:#fff;border:1px solid #d6dbfb;border-radius:6px;padding:2px 9px}
+.pacts{margin-left:auto;display:flex;gap:6px}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 22px;margin-top:14px}
+.pf label{display:block;font-size:11px;color:#8a8f9c;margin-bottom:2px}
+.pcv{font-size:14px;color:#222;display:flex;align-items:center;gap:6px;min-height:22px;word-break:break-all}
+.pf.sp2{grid-column:span 2}
+.cp{border:0;background:none;cursor:pointer;color:#8b93b5;padding:0 2px;font-size:13px;line-height:1}
+.cp:hover{color:var(--pri)}
+.maplink{font-size:12px;color:#fff;background:#f7c600;border-radius:4px;padding:1px 7px;text-decoration:none;white-space:nowrap;color:#3c3200}
+.pband{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:12px;padding-top:12px;border-top:1px dashed rgba(0,0,0,.1)}
+.pband .lb{font-size:12px;color:#8a8f9c;margin-right:2px}
+.acc{display:flex;align-items:center;gap:8px;font-size:13px}
+.acc .un{color:#d62f3c;font-weight:700}
+.acc .unid{color:#d62f3c}
+.hbtn{border:1px solid var(--pink);color:var(--pink);background:#fff;border-radius:4px;padding:3px 9px;font-size:12px;cursor:pointer;font-family:inherit}
+.hbtn:disabled{border-color:#ddd;color:#bbb;cursor:not-allowed;background:#fafafa}
+.sibs2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sb{display:inline-flex;align-items:center;gap:6px;border:1px solid #cdd3f6;background:#fff;border-radius:16px;padding:3px 10px;font-size:12px;cursor:pointer;color:#333}
+.sb:hover{border-color:var(--pri);color:var(--pri)}
+.sb small{color:#999}
+.sb .bdg{font-size:10px;padding:1px 6px}
+.sbmore{font-size:12px;color:var(--pri);cursor:pointer;border:1px dashed #cdd3f6;border-radius:16px;padding:3px 10px;background:#fff}
+/* ===== 섹션 ===== */
+.sec{margin-top:26px}
+.sech{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sech h3{margin:0}
+.sech .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ctabs{display:flex;border-bottom:1px solid var(--line);margin:12px 0 14px}
+.ctabs div{padding:9px 20px;font-size:14px;color:#666;cursor:pointer;display:flex;gap:6px;align-items:center;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ctabs .on{color:var(--pri);border-bottom-color:var(--pri);font-weight:500}
+.ctabs .cnt{font-size:11px;background:#eef0ff;color:var(--pri);border-radius:9px;padding:0 6px;font-weight:500}
+.ctabs .dis{color:#bbb}
+.kv4{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 22px;margin-bottom:14px}
+.kv4 .pf .pcv{border-bottom:1px solid #d9dbe3;padding-bottom:4px}
+.kv4 .pf.dimf{opacity:.45}
+.banner{border-radius:6px;padding:9px 14px;font-size:13px;margin-bottom:10px}
+.banner.hyu{background:#fff6e5;color:#a45f10;border:1px solid #f3dcb0}
+.banner.out{background:#f2f2f4;color:#666;border:1px solid #e1e1e6}
+.banner.info{background:#f3f5ff;color:#4652d6;border:1px solid #dfe3ff}
+.ttdim{opacity:.45;pointer-events:none}
+.les.kN{background:#fdf0f6}.les.kS{background:#eaf7f1}
+/* 특강 카드 */
+.spl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.spc{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+.spc.end{opacity:.5}
+.spc h5{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.spc dl{display:grid;grid-template-columns:62px 1fr;gap:3px 6px;margin:0;font-size:12px}
+.spc dt{color:#8a8f9c}.spc dd{margin:0}
+.ss{font-size:11px;border-radius:9px;padding:1px 7px;font-weight:500}
+.ss.ing{background:#e6f6ee;color:#1f8a5b}.ss.pre{background:#eaf1ff;color:#3f6fd1}.ss.end{background:#eee;color:#888}
+.ex{color:#d62f3c;font-weight:700;font-size:11px;border:1px solid #f3b8be;border-radius:3px;padding:0 4px;margin-left:4px}
+/* 전체(주간 목록) */
+table.wl{width:100%;border-collapse:collapse;font-size:13px}
+table.wl th{background:#fafbff;font-weight:500;color:#555;padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.wl td{padding:7px 8px;border-bottom:1px solid #f0f1f5;vertical-align:middle}
+table.wl td.dt{font-weight:500;width:110px;background:#fcfcfe;border-right:1px solid #f0f1f5}
+table.wl td.dt.today{color:var(--pri)}
+table.wl tr.cf td{background:#fff4f4}
+.kt{font-size:11px;border-radius:4px;padding:1px 7px;font-weight:500}
+.kt.k-정규{background:#eef0ff;color:#4652d6}.kt.k-내신{background:#fdf0f6;color:#b8327a}.kt.k-특강{background:#eaf7f1;color:#1f8a5b}
+.warn{color:#d62f3c;font-size:12px;font-weight:500}
+/* 출결 */
+.att{display:flex;gap:10px;flex-wrap:wrap}
+.atd{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px;background:#fff}
+.atd.today{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
+.atd b{display:block;font-size:12px;font-weight:500;color:#555;margin-bottom:5px}
+.atd .ln{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:3px}
+.as{font-size:12px;border-radius:4px;padding:1px 8px;font-weight:500}
+.as.a-출석{background:#e6f6ee;color:#1f8a5b}.as.a-지각{background:#fff2e0;color:#c4701a}.as.a-결석{background:#fde8ea;color:#d62f3c}.as.a-병결{background:#f1ecfb;color:#7a4fc0}.as.a-예정{background:#f2f2f4;color:#999}.as.a-휴원{background:#fff6e5;color:#a45f10}
+.attsum{display:flex;gap:16px;align-items:center;font-size:13px;margin:10px 0 0;flex-wrap:wrap}
+.attsum b{font-weight:500}
+.attsum .rt{color:var(--pri);font-weight:700}
+/* 정보수정 */
+.edg{display:grid;grid-template-columns:150px 1fr;gap:22px}
+.edp .img{width:150px;height:188px;border-radius:8px;background:#e9ecf3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.edp .img img{width:100%;height:100%;object-fit:cover}
+.edp .bt{display:flex;gap:6px;margin-top:8px}
+.edf{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.edf .fld{margin:0}
+.edf .full{grid-column:span 2}
+.fld input[type=text]{width:100%;padding:7px 9px;border:1px solid #c9ccd6;border-radius:4px;font-family:inherit;font-size:13px}
+.fld .inl{display:flex;gap:6px}
+.fld .inl input{flex:1}
+.chg{background:#fffbe6}
+.cfm{border:1px solid #f3dcb0;background:#fff8ea;border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.7}
+/* 권한 설정 (④) */
+#pv{display:none;padding:20px}
+.pvw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;max-width:1400px}
+.roles{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.roles label{display:flex;gap:5px;align-items:center}
+.subperm{margin-top:12px;border:1px solid #dfe3ff;background:#f5f7ff;border-radius:8px;padding:12px 14px}
+.subperm h5{margin:0 0 6px;font-size:13px}
+.subperm .roles{margin-top:6px}
+.guide{font-size:12px;color:#a45f10;background:#fff6e5;border:1px solid #f3dcb0;border-radius:6px;padding:8px 10px;margin-top:10px;line-height:1.6}
+.pb{font-size:11px;border-radius:9px;padding:1px 7px;margin-right:3px}
+.pb.y{background:#e6f6ee;color:#1f8a5b}.pb.n{background:#f2f2f4;color:#999}
+.lock{font-size:11px;color:#999}
+.scn select{width:100%;margin-top:4px;font-size:12px}
+
+.scn.min .scb{display:none}
+.scn.min{width:auto}
+/* ===== v5: 과정 · 중요 메모 · 입학·과정 · 출결 수정 ===== */
+.crs{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;white-space:nowrap;line-height:1.4}
+.crs.c-초등{background:#e7f6ea;color:#26803d}.crs.c-예비중{background:#e3f4f6;color:#167886}.crs.c-중등{background:#e9ecff;color:#3d49c9}.crs.c-예비고{background:#fff0e0;color:#bf6a12}.crs.c-고등{background:#fde9ec;color:#c22f45}
+.prow .crs{font-size:12px;padding:3px 9px}
+.nxt{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8a6a2c;background:#fff;border:1px dashed #e9cf9c;border-radius:6px;padding:2px 8px}
+.nxt .crs{font-size:11px;padding:1px 6px}
+.pc{flex-wrap:wrap}
+.pin{flex-basis:100%;display:flex;align-items:center;gap:12px;background:#fff8dc;border:1px solid #f1d98a;border-left:4px solid #f0b400;border-radius:6px;padding:9px 14px;font-size:13px;margin-top:2px}
+.pin .pk{font-weight:700;color:#8a6200;white-space:nowrap}
+.pin .pt{flex:1;min-width:0;color:#3d3200;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pin .pm{font-size:12px;color:#9a8a55;white-space:nowrap}
+.pin a{font-size:12px;color:var(--pri);cursor:pointer;white-space:nowrap}
+.sb{gap:5px;padding:3px 10px 3px 4px}
+.sb b{font-weight:500}
+.sb .scl{color:#888;font-size:11px}
+.sb .crs{font-size:10px;padding:1px 5px}
+.sb.ro{cursor:default}.sb.ro:hover{border-color:#cdd3f6;color:#333}
+.star{border:0;background:none;cursor:pointer;font-size:17px;color:#c9c9cf;line-height:1;padding:0}
+.star.on{color:#f0b400}
+table.memo tr.pinr td{background:#fffbea}
+.lnk{font-size:12px;color:var(--pri);cursor:pointer}
+/* 입학·과정 */
+.adl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.adr{border-top:1px solid #eef0f5;background:#fff}.adr:first-child{border-top:0}
+.adr.plan{background:#fffcf5}
+.adh{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-size:13px;flex-wrap:wrap}
+.adh:hover{background:#fafbff}
+.adr.plan .adh:hover{background:#fff8ea}
+.akd{font-size:11px;font-weight:500;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.akd.k-in{background:#3f7be0;color:#fff}.akd.k-mv{background:#7a4fc0;color:#fff}.akd.k-no{background:#f2f2f4;color:#777;border:1px solid #e1e1e6}.akd.k-plan{background:#fff;color:#bf6a12;border:1px dashed #e9b57a}
+.adt{color:#444;min-width:170px}
+.acls{color:#777}.acls b{font-weight:500;color:#333}
+.nowt{font-size:11px;color:#1f8a5b;background:#e6f6ee;border-radius:9px;padding:1px 7px}
+.amc{margin-left:auto;font-size:12px;color:#888;white-space:nowrap}.amc i{font-style:normal;margin-left:4px}
+.adb{padding:2px 14px 12px 14px}
+.amm{border-left:3px solid #dfe3ff;background:#fafbff;border-radius:0 6px 6px 0;padding:8px 12px;margin-top:6px}
+.adr.plan .amm{border-left-color:#f1d2a3;background:#fff}
+.amm p{margin:0 0 3px;font-size:13px;line-height:1.55}
+.amm span{font-size:11px;color:#999}
+/* 출결 수정 */
+.aed{border:1px solid #cdd3f6;background:#fff;color:var(--pri);border-radius:4px;font-size:11px;padding:0 6px;cursor:pointer;font-family:inherit;line-height:18px;margin-left:auto}
+.atd{min-width:150px}
+.as.a-미입력{background:#fff;color:#d62f3c;border:1px dashed #f3b8be}
+.edm{font-size:10px;color:#c4701a;background:#fff2e0;border-radius:3px;padding:0 4px;margin-left:3px}
+.attinfo{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.attinfo span{font-size:12px;background:#f5f6fa;border-radius:4px;padding:3px 8px;color:#555}
+.stsel{display:flex;gap:8px;flex-wrap:wrap}
+.stsel label{display:flex;align-items:center;gap:4px;border:1px solid #dcdfe8;border-radius:6px;padding:6px 10px;cursor:pointer}
+.stsel label.on{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
+.stsel input{margin:0}
+.pushchk{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:4px}
+.cmt{font-size:10px;font-weight:700;color:#fff;background:#5a64e8;border-radius:3px;padding:0 4px;margin-left:4px;line-height:15px;display:inline-block}
+/* ===== ③ 강사 팝업 (CM과 같은 톤) ===== */
+.tpwin{padding:0;overflow:hidden;max-width:1180px}
+.tph{display:flex;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);font-size:17px;font-weight:500}
+.tph .x{margin-left:auto;color:#999;cursor:pointer;font-size:16px}
+.tpb{padding:16px 22px 22px}
+.tpf{border-top:1px solid var(--line);padding:10px 22px;text-align:right}
+.tpwin .sec:first-of-type{margin-top:0}
+.tpwin.mob{max-width:390px;padding:0}
+.tpwin.mob .tph{padding:12px 14px;font-size:15px}
+.tpwin.mob .tpb{padding:12px 12px 16px}
+.tpwin.mob .pc{flex-direction:column;gap:12px;padding:14px}
+.tpwin.mob .pph{width:auto;display:flex;justify-content:center}
+.tpwin.mob .pph .img{width:96px;height:120px}
+.tpwin.mob .pnm{font-size:19px}
+.tpwin.mob .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.tpwin.mob .pband{gap:6px 12px}
+.tpwin.mob .acc{flex-wrap:wrap;font-size:12px}
+.tpwin.mob .kv4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tpwin.mob .kv4 .pf.sp2{grid-column:span 2}
+.tpwin.mob .ctabs{overflow-x:auto}
+.tpwin.mob .ctabs div{padding:8px 12px;white-space:nowrap}
+.tpwin.mob .datebar{gap:6px}
+.tpwin.mob .spl{grid-template-columns:1fr}
+.tpwin.mob table.wl,.tpwin.mob table.hist,.tpwin.mob table.memo{display:block;overflow-x:auto;font-size:12px}
+.tpwin.mob table.wl td.dt{width:auto}
+.tpwin.mob .atd{flex:1 1 calc(50% - 10px);min-width:0}
+.tpwin.mob .adh{gap:6px;padding:10px}
+.tpwin.mob .adt{min-width:0}
+.tpwin.mob .amc{margin-left:0}
+.tpwin.mob .etabs{overflow-x:auto;white-space:nowrap}
+.tpwin.mob .sech{flex-wrap:wrap}
+.tpwin.mob .sech .note{flex-basis:100%}
+.tpwin.mob table.tt{font-size:11px}
+.tpwin.mob table.tt .off{display:none}
+.tpwin.mob .les{white-space:normal}
+.tpwin.mob .vc2{grid-template-columns:1fr}
+.pcv{word-break:keep-all;overflow-wrap:anywhere}
+.pcv .note{font-size:12px}
+.adt{min-width:205px}
+.sech h3{flex:none;white-space:nowrap}
+.tpwin.mob .pcv{flex-wrap:wrap;gap:2px 6px}
+/* ===== v6 ===== */
+.pin{flex-basis:auto;margin-top:10px;padding:5px 10px;border-left-width:3px;gap:10px;font-size:12px;max-width:100%}
+.pin .pt{-webkit-line-clamp:1;font-size:13px}
+.pin .pk{font-size:12px}
+.pintag{font-size:11px;font-weight:700;color:#8a6200;background:#fff3c4;border-radius:3px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+table.memo tr.pinr td{background:#fffcef}
+.mtabs{margin-top:4px}
+.mtbar{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.morebar{text-align:center;padding:8px 0 2px;border-bottom:1px solid var(--line)}
+.fld textarea{width:100%;padding:8px 10px;border:1px solid #c9ccd6;border-radius:4px;font-family:inherit;font-size:13px;resize:vertical;box-sizing:border-box}
+.pinchk{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid #f1d98a;background:#fffdf3;border-radius:6px;padding:8px 12px;margin-top:4px;cursor:pointer}
+.pinchk.on{background:#fff8dc;border-color:#f0b400}
+.pcv .lnk{font-size:11px;margin-left:2px}
+/* 시간표: 조회 기준일 요일은 열 전체를 한 박스로 */
+table.tt td.today{box-shadow:inset 2px 0 0 var(--pri),inset -2px 0 0 var(--pri);background:#f8f9ff}
+table.tt td.today.off{background:#f3f4fb}
+table.tt thead th.today{box-shadow:inset 2px 0 0 var(--pri),inset -2px 0 0 var(--pri),inset 0 2px 0 var(--pri)}
+table.tt tbody tr:last-child td.today{box-shadow:inset 2px 0 0 var(--pri),inset -2px 0 0 var(--pri),inset 0 -2px 0 var(--pri)}
+/* 출결 카드 */
+.atd.none{background:#fafafb}
+.tdy{font-size:10px;color:#fff;background:var(--pri);border-radius:8px;padding:0 6px;margin-left:3px;font-weight:500}
+.banner.pre{background:#eefaf6;color:#167a5b;border:1px solid #cfeee2}
+/* ===================== v7 리터치 (톤 정리) ===================== */
+:root{--ink:#1f2330;--ink2:#474c5c;--mute:#8a8fa0;--hair:#e6e8ee;--hair2:#f0f1f5;--surf:#f7f8fa}
+.mb{padding:8px 34px 30px}
+.mh{font-weight:500;color:var(--ink)}
+/* 시안 표시(개선·추가)는 기본 숨김 — 시나리오에서 켜기 */
+.new{outline:none;outline-offset:0;margin-top:0;border-radius:0}
+.newlbl{display:none}
+body.marks .new{outline:2px dashed #ff9fbf;outline-offset:8px;border-radius:4px}
+body.marks .newlbl{display:inline-block}
+/* 섹션: 제목 + 가는 선으로 시작과 끝을 분명하게 */
+.sec{margin-top:44px}
+.sech{margin-bottom:16px;padding-bottom:11px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+.sech h3{font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.2px}
+.sech .note{color:var(--mute)}
+/* 버튼 */
+.btn{border-radius:6px}
+.btn-p{background:var(--pri)}
+.btn-g{border:1px solid #d6d9e2;color:var(--ink2);background:#fff}
+.btn-g:hover:not(:disabled){border-color:var(--pri);color:var(--pri)}
+.hbtn{border:1px solid #d6d9e2;color:var(--ink2);border-radius:6px;padding:2px 9px;background:#fff}
+.hbtn:hover:not(:disabled){border-color:var(--pri);color:var(--pri)}
+.hbtn:disabled{border-color:#e6e7ec;color:#c2c4cc;background:#fafafb}
+.aed{border:1px solid #dcdfe7;color:var(--ink2);border-radius:5px}
+.aed:hover{border-color:var(--pri);color:var(--pri)}
+.lnk{color:var(--pri)}
+/* 프로필 카드 */
+.pc{border-radius:12px;padding:22px 24px;gap:24px;border:1px solid #e1e7f6;background:#f5f8ff}
+.pc.s-hyu{background:#fffaf0;border-color:#f1e4c6}
+.pc.s-out{background:#f6f6f7;border-color:#e6e6ea}
+.pc.s-pre{background:#f1faf6;border-color:#d6ede3}
+.pph .img{border-radius:10px;box-shadow:none;border:1px solid rgba(20,30,60,.06);background:#eceff5}
+.pnm{color:var(--ink)}
+.prow{gap:8px}
+.prow .bdg{margin-left:4px}
+.clsc{color:var(--ink2);border:1px solid #dfe2ea;border-radius:6px;background:#fff;font-weight:500}
+.crs,.crs.c-초등,.crs.c-예비중,.crs.c-중등,.crs.c-예비고,.crs.c-고등{background:#fff;color:var(--ink2);border:1px solid #dfe2ea;font-weight:500}
+.prow .crs{font-size:13px;padding:2px 9px;border-radius:6px}
+.nxt{border:0;background:none;color:var(--mute);padding:0;font-size:12px}
+.nxt .crs{border:0;background:none;padding:0;color:var(--ink2);font-size:12px}
+.pgrid{gap:12px 24px;margin-top:16px}
+.pf label{color:var(--mute)}
+.pcv{color:var(--ink)}
+.maplink{background:none;color:var(--mute);padding:0;border-radius:0;border-bottom:1px solid #d6d9e2;font-size:12px;line-height:1.2}
+.maplink:hover{color:var(--pri);border-color:var(--pri)}
+.cp{color:#a6abbb}
+.pband{border-top:1px solid rgba(20,30,60,.07);margin-top:14px;padding-top:12px}
+.pband .lb{color:var(--mute);min-width:56px}
+.sb{border:1px solid #e0e3ea;background:#fff;padding:3px 10px 3px 5px;color:var(--ink)}
+.sb .crs{border:0;background:#f1f2f6;color:var(--ink2);font-size:10px;padding:1px 6px}
+.sb .scl{color:var(--mute)}
+.sbmore{border:1px solid #e0e3ea;color:var(--ink2)}
+/* 중요 메모 — 카드 안 한 줄 */
+.pinrow{flex-wrap:nowrap;gap:8px}
+.pinrow .pst{color:#e2a300;font-size:13px;line-height:1}
+.pinrow .pt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-size:13px}
+.pinrow .pm{color:var(--mute);font-size:12px;white-space:nowrap}
+.pinrow .lnk{white-space:nowrap}
+.mstar{color:#e2a300;margin-right:6px}
+table.memo tr.pinr td{background:#fffdf6}
+.pinchk{border:1px solid var(--hair);background:var(--surf)}
+.pinchk.on{background:#fffbef;border-color:#efd9a0}
+/* 탭 */
+.ctabs{border-bottom:1px solid var(--hair)}
+.ctabs div{color:var(--mute)}
+.ctabs .on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.ctabs .cnt{background:#f0f1f5;color:var(--ink2)}
+.etabs{border-bottom:1px solid var(--hair)}
+.etabs div{color:var(--mute)}
+.etabs .on{color:var(--ink);border-bottom:2px solid var(--ink);font-weight:600}
+/* 조회 기준일 */
+.datebar{background:var(--surf);border:1px solid var(--hair);border-radius:10px;padding:10px 14px}
+.datebar input{border:1px solid #d6d9e2;border-radius:6px}
+.resolved b{color:var(--ink);font-weight:600}
+.kv4 .pf .pcv{border-bottom:1px solid #eceef2}
+/* 표 — 모두 같은 둥근 틀 */
+table.tt,table.wl,table.hist,table.memo{border-collapse:separate;border-spacing:0;border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:#fff}
+table.tt th,table.tt td{border:0;border-right:1px solid var(--hair2);border-bottom:1px solid var(--hair2)}
+table.tt tr>*:last-child{border-right:0}
+table.tt tbody tr:last-child>*{border-bottom:0}
+table.tt thead th{background:var(--surf);color:var(--ink2);font-weight:500;border-bottom:1px solid var(--hair)}
+table.tt th.pcol,table.tt td.per{background:var(--surf);color:var(--ink2)}
+table.tt td.per small{color:var(--mute)}
+table.tt .off{background:#fbfbfc}
+table.tt td.c{padding:4px}
+.les{border-radius:6px;background:#f1f3fc}
+.les.k4{background:#f1f3fc}.les.kN{background:#f8f1f5}.les.kS{background:#eff6f2}
+.les b{color:var(--ink)}
+.les a{border-bottom:1px dotted var(--pri)}
+table.tt td.today{background:#f8f9ff}
+table.tt thead th.today{background:#eef0ff;color:var(--pri)}
+table.wl th,table.hist th,table.memo th{background:var(--surf);color:var(--mute);font-weight:500;font-size:12px;border-bottom:1px solid var(--hair);padding:9px 12px}
+table.wl td,table.hist td,table.memo td{border-bottom:1px solid var(--hair2);padding:10px 12px}
+table.wl tbody tr:last-child td,table.hist tbody tr:last-child td,table.memo tbody tr:last-child td{border-bottom:0}
+table.wl td.dt{background:#fcfcfd;border-right:1px solid var(--hair2)}
+table.wl tr.cf td{background:#fff7f7}
+.morebar{border-bottom:0;padding:10px 0 0}
+.legend{color:var(--mute)}
+/* 구분 태그(정규·내신·특강) — 글자색만 */
+.kt{background:none!important;padding:0;font-weight:600;font-size:11px;border-radius:0}
+.kt.k-정규{color:#5560e6}.kt.k-내신{color:#b0497a}.kt.k-특강{color:#2f8761}
+/* 출결 */
+.att{gap:10px}
+.atd{border:1px solid var(--hair);border-radius:10px;padding:10px 14px;background:#fff}
+.atd.today{border-color:var(--pri);box-shadow:none;background:#fafbff}
+.atd.none{background:var(--surf)}
+.atd b{color:var(--ink2)}
+.tdy{background:none;color:var(--pri);padding:0;margin-left:4px;font-weight:600;font-size:11px}
+.as.a-미입력{border-style:solid;border-color:#f2c2c7}
+.attsum{color:var(--ink2)}
+/* 입학·과정 상담 */
+.adl{border:1px solid var(--hair);border-radius:10px}
+.adr{border-top:1px solid var(--hair2)}
+.akd.k-in,.akd.k-mv,.akd.k-no{background:#fff;color:var(--ink2);border:1px solid #dfe2ea;font-weight:500}
+.akd.k-no{color:var(--mute)}
+.akd.k-plan{background:#fff;color:#b36b14;border:1px solid #efd5ae}
+.adr.plan{background:#fffcf6}
+.nowt{background:none;color:#1f8a5b;padding:0;font-weight:500}
+.adt{color:var(--ink2)}
+.amm{border-left:2px solid #e2e5ee;background:var(--surf)}
+/* 특강 카드 · 배너 · 빈 상태 */
+.spc{border:1px solid var(--hair);border-radius:10px}
+.banner{border-radius:8px}
+.msg{border:1px solid var(--hair);background:var(--surf);border-radius:10px;color:var(--mute)}
+.msg b{color:var(--ink2)}
+/* 차량 */
+.vk{border:1px solid var(--hair);border-radius:10px}
+.vk .dir{background:#fff!important;border:1px solid currentColor;border-radius:5px}
+.vk .dir.in{color:var(--pri)}.vk .dir.out{color:#2e9d6b}
+.vk .dy{background:var(--surf);border:1px solid var(--hair);border-radius:8px}
+.novehicle{border:1px solid var(--hair);border-radius:10px;background:var(--surf)}
+/* 팝업 */
+.smb{border-radius:12px}
+.cfm{border-radius:8px}
+/* 강사 팝업 */
+.tpwin{border-radius:12px}
+.tag2{font-size:11px;color:var(--mute);border:1px solid var(--hair);border-radius:5px;padding:1px 7px;background:#fff}
+.etabs + table,.etabs + div,.etabs + .msg{margin-top:12px}
+/* ===== v8 출결 — 정규반 › 출결관리와 같은 항목 ===== */
+.as.a-조퇴{background:#efeafd;color:#6a4bc4}
+.as.a-미처리{background:#fff;color:#d62f3c;border:1px solid #f2c2c7}
+.why{font-size:11px;color:var(--mute);margin-left:4px;white-space:nowrap}
+.atd{min-width:170px}
+.smb{width:min(620px,94vw)}
+.attinfo2{display:flex;gap:16px;background:var(--surf);border:1px solid var(--hair);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.attinfo2>div{flex:1;min-width:0;font-size:13px;color:var(--ink)}
+.attinfo2 label{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
+.dchip{display:inline-flex;align-items:center;gap:4px;font-size:12px;border:1px solid #dfe2ea;background:#fff;border-radius:6px;padding:1px 4px 1px 8px;margin:0 4px 4px 0}
+.dchip a{color:#a6abbb;cursor:pointer;padding:0 3px}.dchip a:hover{color:#d62f3c}
+.acal{border:1px solid var(--hair);border-radius:10px;padding:10px 12px 8px;background:#fff}
+.acnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:8px}
+.acnav b{font-weight:600;font-size:14px;color:var(--ink);min-width:110px;text-align:center}
+.acnav button{border:1px solid var(--hair);background:#fff;border-radius:6px;width:28px;height:26px;cursor:pointer;color:var(--ink2);font-size:15px;line-height:1}
+.acgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.acgrid .wd{font-size:11px;color:var(--mute);text-align:center;padding:2px 0 4px}
+.acgrid .wd:first-child{color:#d65a5a}.acgrid .wd:nth-child(7){color:#5a7ad6}
+.cd{position:relative;height:38px;border:1px solid transparent;border-radius:8px;background:none;font-family:inherit;font-size:13px;color:#c4c7d0;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.cd.om{visibility:hidden}
+.cd.ok{color:var(--ink);background:var(--surf);border-color:var(--hair);cursor:pointer}
+.cd.ok:hover{border-color:var(--pri)}
+.cd.tdy2 span{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cd.sel{background:var(--pri);border-color:var(--pri);color:#fff}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ccc}
+.dot.d-출석{background:#2e9d6b}.dot.d-지각{background:#e08a22}.dot.d-조퇴{background:#7a5bd6}.dot.d-결석{background:#d62f3c}.dot.d-미처리{background:#fff;border:1.5px solid #d62f3c;width:5px;height:5px}.dot.d-예정{background:#c9ccd6}
+.aclg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--ink2);align-items:center}
+.aclg span{display:inline-flex;align-items:center;gap:4px}
+.aclg .note{margin-left:auto;font-size:11px}
+.stsel label.dis{opacity:.4;cursor:not-allowed}
+.whysel{display:flex;gap:6px;flex-wrap:wrap}
+.whysel button{border:1px solid #d6d9e2;background:#fff;color:var(--ink2);border-radius:6px;padding:6px 14px;font-family:inherit;font-size:13px;cursor:pointer}
+.whysel button:hover{border-color:var(--pri)}
+.whysel button.on{border-color:#d62f3c;color:#d62f3c;background:#fff5f6;box-shadow:0 0 0 1px #d62f3c inset}
+
+
+.viewsw.pre{position:sticky;top:0;z-index:6;height:48px;box-sizing:border-box;background:#1f2330;border:0;padding:0 20px;gap:6px;align-items:center}
+.viewsw.pre .vlab{color:#8a8fa0;font-size:12px;margin-right:10px}
+.viewsw.pre div{color:#c9ccd6;border:1px solid #3a3f4f;border-radius:6px;padding:6px 14px;font-size:13px;line-height:1.3}
+.viewsw.pre div:hover{color:#fff;border-color:#5b6175}
+.viewsw.pre .on{background:#fff;color:#1f2330;border-color:#fff;font-weight:600}
+.viewsw.pre .vnote{margin-left:auto;color:#8a8fa0;font-size:12px}
+.top{top:48px}
+</style>
+</head>
+<body class="marks">
+<div class="viewsw pre"><span class="vlab">시안 화면 선택</span><div id="sw1" class="on" onclick="sw(1)">CM 학적부 상세</div><div id="sw3" onclick="sw(3)">강사 마이페이지 · 학적부 팝업</div><div id="sw4" style="display:none"></div><div id="sw2" style="display:none"></div><span class="vnote">가상 데이터 · 기준일 2026-11-18</span></div>
+<div class="top"><b>TOPIA Campus Manager</b><span>응시생</span><span>대기생</span><span>퇴원생</span><span>학사</span><span>과정이동</span><span>교재</span><span>공지</span><span>차량</span><span>인사</span></div>
+<div class="layout" id="cmv">
+<div class="side"><div class="on">학적부</div><div class="sub on">• 학적부</div><div>정규반</div><div>특강반</div><div>내신반</div><div>인사</div><div>차량</div></div>
+<main>
+<div class="card">
+<h2>학적부 <span class="note" style="font-weight:400;font-size:12px;margin-left:8px">학생별 [상세]를 누르면 개선된 학적부 상세가 열립니다</span></h2>
+<div class="tabs"><div>초등</div><div>예비중</div><div class="on">중등</div><div>예비고</div><div>고등</div></div>
+<table class="list"><thead><tr><th>순번</th><th>과정</th><th>이름</th><th>학교</th><th>학년</th><th>차량호차</th><th>반명</th><th>담임</th><th>상태</th><th></th></tr></thead><tbody id="list"></tbody></table>
+</div>
+
+<div class="card spec" style="display:none">
+<h2>개발 정의 (시안 주석) <span class="note" style="font-weight:400">— 2026-12-05 범위 확장 · 2차 추가 반영</span></h2>
+<h4>A. 상단 프로필 카드</h4>
+<ul>
+<li>사진(120×150) + 기초정보를 한 카드에 묶는다. 기존 '기초정보' 섹션과 가운데 큰 사진 영역은 없앤다.</li>
+<li><b>상태별 카드 배경</b>: 재원 = 연한 파랑 / 휴원 = 연한 노랑 / 퇴원 = 연한 회색(사진 흑백) / 재원 예정 = 연한 민트. 뱃지 색은 별도(재원 초록, 휴원 주황, 퇴원 회색, 재원 예정 파랑).</li>
+<li><b>상태 뱃지 날짜</b>: 휴원 = 시작~종료일(휴원이력), 퇴원 = 퇴원일, 재원 예정 = 시작일. 재원 중 휴원이 예정되어 있으면 '휴원 예정 MM/DD ~ MM/DD'를 옆에 작게 표시.</li>
+<li><b>복사 아이콘</b>: 수험번호, 학생 연락처, 학부모 연락처1·2. 전화번호는 <b>하이픈 포함</b>(010-0000-0000)으로 복사.</li>
+<li><b>주소 → 카카오맵</b>: <code>https://map.kakao.com/?q=</code> + 도로명 주소(상세주소 제외)를 새 창으로 연다. API 키 불필요.</li>
+<li><b>계정</b>: 학생ID·학부모ID 옆에 [학생 홈페이지]·[학부모 홈페이지] 버튼. 미가입이면 빨간 '미가입' 표시 + 버튼 비활성.</li>
+<li><b>형제자매</b>: <b>학부모 연락처1이 같은 학생</b>을 형제로 판단. 칩에 <b>과정 · 이름 · 반명 · 상태</b>를 표시(CM·강사 팝업 동일). 최대 4명 표시, 5명 이상이면 '+N명'으로 접기(데이터 저장 제한은 두지 않음). CM에서는 누르면 같은 팝업 안에서 형제 학적부로 바뀌고 [← ○○○의 학적부로]로 돌아온다.</li>
+<li><b>현재 과정</b>: 이름 옆에 과정 칩(초등·예비중·중등·예비고·고등) + 기초정보에 '현재 과정(시작일 · 입학/과정이동)'. 다음 과정이동이 예정되어 있으면 '→ 예비고 12/01부터'를 함께 표시.</li>
+<li><b>중요 메모</b>: 메모 [생성]·[수정] 팝업의 '중요 메모로 지정' 체크로 1개 지정. 카드 안쪽에 한 줄 띠(📌 중요 · 내용 1줄 · 작성자·날짜 · [보기])로 표시. 학생당 1개 — 다른 메모를 지정하면 기존 지정은 자동 해제(팝업에서 미리 안내). <b>CM에서만 표시</b>(강사 팝업 제외).</li>
+</ul>
+<h4>B. 바로가기 안내창 · 권한 (인사 › 계정관리)</h4>
+<ul>
+<li>홈페이지 바로가기 전 안내창: "바로가기로 열린 화면은 확인용입니다. 수강료 결제, 출결 정보 입력, 문의하기 등은 실제 계정 소유자만 할 수 있습니다." [취소][열기]</li>
+<li>권한 체크박스 순서: <b>교무간부 · 상담실 · 강사 · 차량부</b>. 교무간부·상담실에는 'CM' 표시(CM 접속 권한이 있는 역할).</li>
+<li>인사 › 계정관리에서 권한에 <b>교무간부 또는 상담실</b>을 체크하면 '학적부 바로가기 권한' 하위 설정이 나타난다: [ ] 학생/학부모 홈페이지 [ ] 강사 마이페이지. <b>CM › 학적부에서만 적용</b>.</li>
+<li><b>처음 값은 모두 꺼짐</b>. 가이드에 "꼭 필요한 사용자에게만 설정" 안내. <b>원장(관리자) 계정은 항상 허용</b>.</li>
+<li>강사 바로가기 권한이 없으면 시간표·담임의 강사 이름은 링크 없는 텍스트로 표시.</li>
+<li><b>서버에서 강제</b>: 바로가기 토큰 발급 시 권한·가입 여부 확인(버튼 숨김만으로는 우회 가능), 바로가기 사용 기록(사용자·일시·대상 계정) 저장.</li>
+</ul>
+<h4>C. 정보수정</h4>
+<ul>
+<li>수정 항목: 사진, 학생 이름, 영어 이름, 학생 연락처, 학부모 연락처1·2, 주소(검색 + 상세주소), 학교(검색), 학년. 차량 정보는 정보수정에서 제외.</li>
+<li>사진은 학생 마이페이지 '본인사진등록'과 <b>같은 항목</b>(마지막에 올린 사진이 표시). jpg·png, 용량 제한은 개발팀 확인.</li>
+<li>학부모 연락처1을 바꾸고 형제가 있으면 확인창: [이 학생만 변경] / [형제도 함께 변경]. 이 학생만 바꾸면 형제 연결이 해제됨을 안내.</li>
+<li><b>서버에서 강제</b>: 변경 이력(수정자·일시·항목·변경 전/후) 저장, 연락처 형식 검증.</li>
+</ul>
+<h4>D. 수강정보 탭 (전체 · 정규 · 내신 · 특강)</h4>
+<ul>
+<li>조회 기준일은 모든 탭이 공유. 처음 열리는 탭은 <b>정규</b>. '전체' 탭은 설정으로 켜고 끌 수 있게(롤백 대비).</li>
+<li>조회 기준일 요일은 교시 칸마다가 아니라 <b>요일 열 전체를 파란 박스 하나</b>로 강조.</li>
+<li><b>정규</b>: 반명·수업그룹·담임·직전 학기(흐리게) + 교시 시간표(행 = 교시·시작시간, 열 = 월~금). <b>토·일은 수업이 있을 때만 열 추가</b>. 늦게 시작하는 요일은 실제 시간대 교시 행에 배치.</li>
+<li><b>내신</b>: 중등·예비고·고등 과정에서만 탭 표시. 반명·기간·조·담임 + 내신 자체 교시 시간표. 수강 내신반이 없으면 '수강 중인 내신반이 없습니다'.</li>
+<li><b>특강</b>: 특강 카드(기간·요일·시간·강사·강의실·교재·수강료, 진행 중/예정/종료) + 조회 기준일 주의 특강 시간표. 탭 숫자 = 진행 중·예정 특강 수.</li>
+<li><b>전체</b>: 교시 표가 아니라 <b>조회 기준일 주의 요일별 일정 목록</b>(시간 · 구분 · 교시 · 과목·반 · 강사·강의실). 정규·내신·특강이 겹치면 '⚠ 시간 겹침'. 같은 과목이 이어지면 '1–2교시'로 합침.</li>
+<li>휴원 기간이면 시간표를 흐리게 + 안내, 퇴원일 이후면 안내만.</li>
+</ul>
+<h4>E. 출결 — 정규반 › 출결관리와 같은 항목·구조</h4>
+<ul>
+<li><b>출결 4종</b>: 출석 · 지각 · 조퇴 · 결석. 처리 전은 '미처리', 미래는 '예정'.</li>
+<li><b>결석사유 5종</b>(결석일 때 필수): 개인사정 · 병결 · 수련회 · 체험학습 · 기타. <b>기타는 상세사유</b> 입력(필수).</li>
+<li>수강정보 아래: 조회 기준일(기본 오늘)을 가운데에 두고 앞뒤 2 수업일 카드. 결석은 사유를 옆에 작게 표시. 그 달 정규반 출석·지각·조퇴·결석·출석률(출석·지각·조퇴 ÷ 처리 건수).</li>
+<li>기타 목록 <b>출결이력</b> 탭: 학기·월·구분 필터, 열 = 출결일자 · 구분 · 반/특강 · 교시 · <b>출결 · 결석구분 · 상세사유 · 사유등록자</b>(정규반 › 출결관리 목록과 같은 열 이름) + [수정]/[등록].</li>
+<li><b>출결 상태 수정 팝업</b>(정규반 › 출결관리 [수정] 팝업과 같은 기능): 학생명·반·적용일 → <b>달력에서 날짜 복수 선택</b> → 출결상태 → (결석) 결석사유 → (기타) 상세사유 → [확인]. 달력에는 그 구분의 수업이 있는 재원 날짜만 선택 가능, 날짜마다 현재 출결을 점으로 표시.</li>
+<li>미래 날짜가 포함되면 <b>결석(사전 등록)만</b> 선택 가능 — 수련회·체험학습 등 미리 알고 있는 결석.</li>
+<li>출결관리 메뉴와 <b>같은 API·같은 데이터</b>. 변경 이력(수정자·일시·변경 전/후) 저장. 알림은 <b>학부모 앱 푸시만</b>(문자·알림톡 없음). 권한은 출결관리 메뉴 권한과 같게.</li>
+<li>강사 팝업에서는 보기 전용.</li>
+</ul>
+<h4>G. 메모 탭 — 메모 · 입학·과정 상담</h4>
+<ul>
+<li>메모 섹션을 탭 2개로: <b>메모</b>(기본) / <b>입학·과정 상담</b>. 메모 목록은 중요 메모를 맨 위, 나머지 최신순으로 3건까지 보이고 더 있으면 [모두 펼치기 (+N)]. 별(☆) 버튼은 없음.</li>
+<li>카드의 '현재 과정' 옆 [이력 ↓]을 누르면 입학·과정 상담 탭으로 이동.</li>
+<li>입학·과정 상담 탭: 학생의 입학 · 과정이동 기록을 <b>과정별 최신순</b>으로: 과정 칩 · 구분 칩(<b>입학시험</b> / <b>과정이동</b> / 과정이동 예정, 무시험 입학은 '무시험' 표시) · 날짜(입학 = 응시일시, 무시험 = 반배정일, 과정이동 = 이동일) · 배정반 · 메모 수.</li>
+<li>펼치면 <b>입학 상담 및 반배정 관리 · 과정이동에서 작성된 메모</b>(내용 · 작성자 · 일시). 현재 과정만 펼친 상태로 시작, [모두 펼치기].</li>
+<li>메모가 없을 수 있음 → '작성된 메모가 없습니다'. 응시일시는 프로필 카드에서 이 섹션으로 옮김.</li>
+</ul>
+<h4>H. 강사 마이페이지 학적부 팝업 (보기 전용)</h4>
+<ul>
+<li>CM 학적부와 같은 구성·톤: 프로필 카드 → 수강정보 탭 → 출결 → 차량(2차) → 메모(메모 · 입학·과정 상담 탭) → 기타 목록(기존).</li>
+<li>메모는 <b>작성 가능</b>(작성자 = 강사), <b>본인이 쓴 메모만 수정</b>. 중요 메모 지정·표시는 없음(정렬도 날짜순만 — 중요 여부가 드러나지 않게).</li>
+<li>없앰: 사진 아래 [수정] 버튼, 정보수정·문자 보내기, 홈페이지 바로가기, 카카오맵, 중요 메모 띠·지정, 출결 등록·수정. 강사 이름은 텍스트(링크 없음).</li>
+<li>형제는 과정·이름·반명·상태만 표시(이동 없음).</li>
+<li>모바일: 카드 1열, 기초정보 2열, 시간표는 수업 요일 열만, 표는 가로 스크롤.</li>
+</ul>
+<h4>F. 차량 (2차 — 차량 메뉴 개선 시 함께)</h4>
+<ul><li>등원·하원 카드, [차량 수정], 마이페이지 차량 재선택은 2차 범위. 이번 요청에서는 참고용.</li></ul>
+<pre>// 학적부 상세 조회 응답(제안) — 주요 추가 필드
+interface StudentRecordView {
+  status: { type: 'ENROLLED'|'ON_LEAVE'|'WITHDRAWN'|'PRE_ENROLLED';
+            leaveFrom?: string; leaveTo?: string;   // 휴원이력
+            withdrawnAt?: string; startAt?: string;
+            upcomingLeave?: { from: string; to: string } };
+  accounts: { studentId: string | null; parentId: string | null };  // null = 미가입
+  shortcut: { studentParent: boolean; teacher: boolean };   // 로그인 사용자 권한 (서버 계산)
+  siblings: Array<{ studentId: string; name: string; course: Course; className: string; status: string }>; // 학부모 연락처1 동일, 전체 반환(표시는 4명)
+  course: Course; courseSince: string;                      // 현재 과정과 시작일
+  plannedCourseMove?: { course: Course; date: string; className: string };
+  admissions: Array<{ type: '입학'|'과정이동'; course: Course; date: string; // 입학=응시일시(무시험=반배정일), 과정이동=이동일
+                      examTaken?: boolean; className: string; planned: boolean;
+                      memos: Array<{ text: string; author: string; createdAt: string }> }>;
+  memos: Array<{ id: number; text: string; author: string; createdAt: string; pinned: boolean }>; // pinned 최대 1개 (강사 응답에서는 pinned 제외)
+  courses: { regular: RegularView | null; naesin: NaesinView | null; specials: SpecialView[] };
+  weekSchedule: Array<{ date: string; kind: '정규'|'내신'|'특강'; start: string; end: string;
+                        periodFrom: number; periodTo: number; subject: string; teacherName: string;
+                        teacherMypageUrl?: string;  // shortcut.teacher=false 면 필드 제외
+                        room: string; className: string; overlaps: boolean }>;
+  attendanceWeek: Array<{ date: string; kind: string; status: '출석'|'지각'|'조퇴'|'결석'|'미처리'|'예정'; absenceReason?: '개인사정'|'병결'|'수련회'|'체험학습'|'기타'; detail?: string }>;
+}
+type Course = '초등'|'예비중'|'중등'|'예비고'|'고등';
+// 출결 등록·수정 — 출결관리 메뉴와 같은 API 사용
+// PUT /attendance { studentId, dates: string[], kind, status, absenceReason?, detail?, sendPush }
+//   거부: 재원이 아닌 날짜·그 구분 수업이 없는 날짜, 미래 날짜인데 결석이 아님, 결석인데 사유 없음, 기타인데 상세사유 없음, 출결관리 권한 없음
+//   저장: attendance_history(수정자, 일시, before, after) · sendPush=true면 학부모 앱 푸시만
+// PUT /students/{id}/memos/{memoId}/pin  → 같은 학생의 다른 pinned=false (트랜잭션)</pre>
+</div>
+</main>
+</div>
+
+<div id="mp"></div><div id="tp" style="display:none"></div><div id="pv"></div>
+<div class="sm" id="sm"><div class="smb" id="smb"></div></div>
+<div class="dim" id="dim"><div class="modal">
+<div class="mh" id="mtitle"></div>
+<div class="mb" id="mbody"></div>
+<div class="mf"><a onclick="closeM()">취소</a><a class="ok" onclick="closeM()">확인</a></div>
+</div></div>
+
+<div class="scn min">
+<div style="display:flex;align-items:center"><b>시안 보기 옵션</b> <span class="note" style="color:#aaa;margin-left:6px">기준일 2026-11-18</span><span style="margin-left:auto;cursor:pointer;color:#ffd66b" onclick="this.closest('.scn').classList.toggle('min')">접기/펴기</span></div><div class="scb">
+· 하준: 재원(휴원 예정) · 중요 메모 · 11/17 출결 미처리 · 11/24 결석 사전 등록 · 내신·특강·시간 겹침<br>
+· 서윤: 학생 미가입 · 형제 5명(+1명) · 무시험 입학<br>
+· 도윤: 퇴원(11/14) · 학부모 미가입 · 중요 메모<br>
+· 하린: 휴원 중 · 12/01 예비고 과정이동 예정<br>
+· 서준: 재원 예정(12/08~) · 예비중 신규 입학 · 서윤 형제<br>
+<div style="display:none">로그인 계정 <select id="login" onchange="loginIdx=+this.value;scnLogin()"></select><span id="permtxt" style="color:#ffd66b"></span></div>
+<label style="margin-top:4px"><input type="checkbox" id="markOn" checked onchange="document.body.classList.toggle('marks',this.checked)"> 변경 영역 표시 (개선·추가 표시)</label>
+<label><input type="checkbox" id="allOn" checked onchange="render()"> '전체' 탭 사용 (끄면 롤백 상태)</label>
+<label><input type="checkbox" id="ready" checked onchange="render()"> 12월학기 시간표 셋팅 완료</label>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TODAY='2026-11-18';
+const DAYS=['월','화','수','목','금'];
+const WEEK=['월','화','수','목','금','토','일'];
+const SLOTS=[['1교시','17:45'],['2교시','18:45'],['3교시','19:45'],['4교시','20:45']];
+const SLOT_T=[['17:45','18:40'],['18:45','19:35'],['19:45','20:40'],['20:45','21:35']];
+const SEMS=[{id:'s6',name:'2026년 6월학기',from:'2026-06-01',to:'2026-08-31'},{id:'s9',name:'2026년 9월학기',from:'2026-09-01',to:'2026-11-30'},{id:'s12',name:'2026년 12월학기',from:'2026-12-01',to:'2027-02-28'}];
+const KO=['일','월','화','수','목','금','토'];
+// 호차: 정거장별 [1부, 2부] 시간 (등원=수업 시작 17:45/19:45, 하원=수업 종료 19:35/21:35)
+const BUSES={
+ '3호':{area:'하계,중계동',driver:'김○○',dTel:'010-0000-1103',aide:'정○○',aTel:'010-0000-2103',
+   in:{'하계역 1번 출구':['17:18','19:18'],'중계주공5단지 정문':['17:25','19:25']},
+   out:{'하계역 2번 출구':['19:52','21:52'],'중계주공5단지 정문 맞은편':['19:58','21:58']}},
+ '5호':{area:'공릉동',driver:'이○○',dTel:'010-0000-1105',aide:'최○○',aTel:'010-0000-2105',
+   in:{'공릉역 2번 출구':['17:20','19:20'],'공릉중 후문':['17:27','19:27']},
+   out:{'공릉역 3번 출구':['19:50','21:50'],'공릉중 후문 맞은편':['19:56','21:56']}},
+ '7호':{area:'공릉,하계,중계동',driver:'오○○',dTel:'010-0000-1107',aide:'박○○',aTel:'010-0000-2107',
+   in:{'하계2동 현대A 정문':['17:13','19:13'],'벽산상가 버스정류장':['17:22','19:22']},
+   out:{'하계2동 현대A 정문 맞은편':['19:58','21:58'],'벽산상가 버스정류장 맞은편':['19:50','21:50']}}
+};
+// 학기별 미운행: 12월학기부터 화·목 2부 등원 없음
+function noRun(sem,dir,day,run){return sem==='s12'&&dir==='in'&&(day==='화'||day==='목')&&run===2}
+
+// ===== 학생 데이터 (모두 가공값) =====
+const STU=[
+ {name:'김하준',eng:'Harry',course:'중등',school:'하계중학교',grade:'중1',enter:'2023-09-01',disc:'-',
+  st:{type:'재원'},hyu:{from:'2027-01-04',to:'2027-01-15'},
+  x:{sid:'harry0315@example.com',exam:'10001571',examAt:'2023-08-24 16:00',tel:'010-0000-1001',parent:'김○○',pid:'parent01@example.com',ptel1:'010-0000-2001',ptel2:'010-0000-3001',sex:'남',addr:'서울 노원구 동일로 1234',addr2:'○○아파트 000동 000호'},
+  veh:{in:{bus:'7호',stop:'하계2동 현대A 정문'},out:{bus:'3호',stop:'하계역 2번 출구'},skip:{in:[],out:[]}},
+  s9:{cls:'중1_I2_8(TH2)',home:'Hana',prev:'중1_I1_8(TH2) (Alex)',days:{'화':['509',['논리독해','Kaylee'],['논리독해','Kaylee'],['원리문법','Lydia'],['원리문법','Lydia']],'목':['507',['W','Sarah'],['L','Sarah']]}},
+  s12:{cls:'중1_I3_4(T2H)',home:'Hazel',prev:'중1_I2_8(TH2) (Hana)',days:{'화':['504',['논리독해','Hazel'],['논리독해','Hazel']],'목':['509',['W','Annie'],['L','Annie'],['원리문법','Alex'],['원리문법','Alex']]}},
+  nae:{cls:'하계중1 내신반',from:'2026-11-14',to:'2026-12-12',jo:'A조',home:'Joe',prev:'-',days:{'토':[['10:00','10:50','1교시','내신 문법','Joe','502'],['11:00','11:50','2교시','내신 독해','Joe','502']]}},
+  sps:[
+   {name:'목요 리스닝 클리닉',from:'2026-11-05',to:'2026-11-26',book:'Listening Plus 1',fee:'60,000원',days:{'목':[['19:45','20:40','1교시','리스닝 클리닉','Kaylee','510']]}},
+   {name:'겨울 문법 특강',from:'2026-12-22',to:'2027-01-29',book:'Grammar Inside 2',fee:'180,000원',days:{'월':[['13:00','13:50','1교시','문법 특강','Tim','506'],['14:00','14:50','2교시','문법 특강','Tim','506']],'수':[['13:00','13:50','1교시','문법 특강','Tim','506'],['14:00','14:50','2교시','문법 특강','Tim','506']]}},
+   {name:'여름 리딩 특강',from:'2026-07-20',to:'2026-08-14',book:'Reading Explorer 1',fee:'150,000원',days:{'화':[['14:00','15:30','1교시','리딩','Alice','505']]}}],
+  att:{'2026-11-03|정규':{st:'결석',why:'병결'},'2026-11-05|정규':{st:'결석',why:'개인사정'},'2026-11-10|정규':{st:'조퇴'},'2026-11-12|정규':{st:'지각'},'2026-11-12|특강':{st:'지각'},'2026-11-17|정규':{st:'미처리'},'2026-11-24|정규':{st:'결석',why:'체험학습'}},
+  adm:[
+   {kind:'입학',exam:true,course:'초등',at:'2023-08-24 16:00',cls:'B5_I1_2',memos:[{t:'리딩·문법 상위권, 스피킹은 소극적. 9월학기 I1 배정, 첫 달 담임 관찰 요청.',by:'한○○ (상담실)',at:'2023-08-24 17:10'}]},
+   {kind:'과정이동',course:'예비중',at:'2025-12-01',cls:'예비중_I2_1',memos:[{t:'초등 B코스 수료. 예비중 I2 배정, 문법 기초 보강 권장.',by:'정○○ (행정실)',at:'2025-11-20 15:30'}]},
+   {kind:'과정이동',course:'중등',at:'2026-03-02',cls:'중1_I1_8(TH2)',memos:[{t:'중등 전환 상담(학부모 통화). 화·목 그룹 희망, 내신반은 11월부터 참여 예정.',by:'최○○ (교무)',at:'2026-02-20 18:00'},{t:'형제(김하린)와 같은 요일 차량 이용 희망.',by:'정○○ (행정실)',at:'2026-02-21 11:05'}]}],
+  memos:[{t:'12월학기 반 변경 상담 완료, 시간표 안내함',by:'행정실',at:'2026-11-10'},{t:'어머니 요청: 상담 전화는 평일 저녁 7시 이후로. 1월 초 가족 여행으로 휴원 예정(1/4~1/15).',by:'정○○',at:'2026-11-02',pin:true},{t:'목요 리스닝 클리닉 추가 수강 안내 (11월 4회)',by:'Hana',at:'2026-10-28'}]},
+ {name:'이서윤',eng:'Grace',course:'중등',school:'중평중학교',grade:'중1',enter:'2024-03-01',disc:'형제할인',
+  st:{type:'재원'},
+  x:{sid:null,exam:'10002011',examAt:'2024-02-20 17:00',tel:'010-0000-1002',parent:'이○○',pid:'parent02@example.com',ptel1:'010-0000-2002',ptel2:'',sex:'여',addr:'서울 노원구 노해로 4321',addr2:'000동 000호'},
+  veh:{in:null,out:null,skip:{in:[],out:[]}},
+  s9:{cls:'중1_I2_3(M1F)',home:'Alex',prev:'중1_I1_3(M1F) (Hana)',days:{'월':['513',['논리독해','Hana'],['논리독해','Hana']],'금':['513',['원리문법','Alex'],['원리문법','Alex'],['W','Sarah'],['L','Sarah']]}},
+  s12:{cls:'중1_I3_2(MF1)',home:'Sarah',prev:'중1_I2_3(M1F) (Alex)',days:{'월':['509',['W','Sarah'],['L','Sarah'],['원리문법','Annie'],['원리문법','Annie']],'금':['509',['논리독해','Hazel'],['논리독해','Hazel']]}},
+  nae:null,sps:[],att:{},
+  adm:[
+   {kind:'입학',exam:false,course:'초등',at:'2024-02-20',cls:'B5_I1_3',memos:[]},
+   {kind:'과정이동',course:'예비중',at:'2025-12-01',cls:'예비중_I2_2',memos:[]},
+   {kind:'과정이동',course:'중등',at:'2026-03-02',cls:'중1_I1_3(M1F)',memos:[{t:'월·금 그룹 배정. 형제 이서아와 같은 날 등원 희망.',by:'한○○ (상담실)',at:'2026-02-24 16:20'}]}],
+  memos:[{t:'형제할인 적용(이서아·이서하). 학생 계정 가입 안내 필요.',by:'행정실',at:'2026-10-15'}]},
+ {name:'박도윤',eng:'Daniel',course:'중등',school:'을지중학교',grade:'중2',enter:'2023-12-01',disc:'-',
+  st:{type:'퇴원',date:'2026-11-14'},
+  x:{sid:'daniel1102@example.com',exam:'10000988',examAt:'2023-11-18 15:00',tel:'010-0000-1003',parent:'박○○',pid:null,ptel1:'010-0000-2003',ptel2:'',sex:'남',addr:'서울 노원구 공릉로 5678',addr2:'000동 000호'},
+  veh:{in:{bus:'5호',stop:'공릉역 2번 출구'},out:{bus:'5호',stop:'공릉역 3번 출구'},skip:{in:['수'],out:[]}},
+  s9:{cls:'중2_M3_1(MW2)',home:'Irene',prev:'중2_M2_5(TH1) (Edward)',days:{'월':['511',['논리독해','Camila'],['논리독해','Camila'],['원리문법','LENA'],['원리문법','LENA']],'수':['512',['W','Irene'],['W','Irene']]}},
+  s12:null,nae:null,sps:[],att:{'2026-11-04|정규':{st:'결석',why:'기타',detail:'이사 준비'}},
+  adm:[{kind:'입학',exam:true,course:'중등',at:'2023-11-18 15:00',cls:'중1_I1_4(MW2)',memos:[{t:'타 학원에서 전원. 문법 약함, 독해 양호.',by:'한○○ (상담실)',at:'2023-11-18 16:00'}]}],
+  memos:[{t:'11/14 퇴원 — 이사(경기 남양주). 재등록 시 레벨테스트 면제 가능.',by:'정○○',at:'2026-11-14',pin:true}]},
+ {name:'김하린',eng:'Erin',course:'중등',school:'하계중학교',grade:'중3',enter:'2023-09-01',disc:'형제할인',
+  st:{type:'휴원'},hyu:{from:'2026-11-16',to:'2026-12-31'},
+  x:{sid:'harin0921@example.com',exam:'10001154',examAt:'2023-08-24 16:00',tel:'010-0000-1004',parent:'김○○',pid:'parent01@example.com',ptel1:'010-0000-2001',ptel2:'010-0000-3001',sex:'여',addr:'서울 노원구 동일로 1234',addr2:'○○아파트 000동 000호'},
+  veh:{in:{bus:'7호',stop:'하계2동 현대A 정문'},out:{bus:'7호',stop:'하계2동 현대A 정문 맞은편'},skip:{in:[],out:[]}},
+  s9:{cls:'중3_M3_3(TH1)',home:'Alice',prev:'중3_M2_4(T1H) (Edward)',days:{'화':['513',['논리독해','Alice'],['논리독해','Alice'],['원리문법','Tim'],['원리문법','Tim']],'목':['513',['W','Irene'],['W','Irene']]}},
+  s12:{cls:'예비고_R1_2(TH2)',home:'Tim',prev:'중3_M3_3(TH1) (Alice)',days:{'화':['506',['논리독해','Tim'],['논리독해','Tim'],['원리문법','LENA'],['원리문법','LENA']],'목':['506',['W','Edward'],['W','Edward']]}},
+  nae:null,sps:[],att:{},
+  adm:[
+   {kind:'입학',exam:true,course:'초등',at:'2023-08-24 16:00',cls:'B6_I2_1',memos:[{t:'동생(김하준)과 함께 응시. 쓰기 우수.',by:'한○○ (상담실)',at:'2023-08-24 17:20'}]},
+   {kind:'과정이동',course:'예비중',at:'2023-12-01',cls:'예비중_M1_1',memos:[]},
+   {kind:'과정이동',course:'중등',at:'2024-03-04',cls:'중1_M1_2(TH1)',memos:[{t:'중등 M레벨 배정. 내신 대비는 중2부터 권장.',by:'최○○ (교무)',at:'2024-02-26 19:00'}]},
+   {kind:'과정이동',course:'예비고',at:'2026-12-01',plan:true,cls:'예비고_R1_2(TH2)',memos:[{t:'예비고 R1 배정. 휴원 종료(12/31) 후 1월 첫 주부터 수업. 복귀 전 학부모 통화 예정.',by:'정○○ (행정실)',at:'2026-11-12 14:40'}]}],
+  memos:[{t:'휴원 사유: 가정 사정(해외 체류). 12월학기 예비고 반 배정 완료.',by:'행정실',at:'2026-11-12'}]},
+ {name:'이서준',eng:'Leo',course:'예비중',school:'중평초등학교',grade:'초6',enter:'2026-12-08',disc:'형제할인',
+  st:{type:'재원예정',start:'2026-12-08'},
+  x:{sid:'leo1208@example.com',exam:'10002388',examAt:'2026-11-10 17:00',tel:'010-0000-1005',parent:'이○○',pid:'parent02@example.com',ptel1:'010-0000-2002',ptel2:'',sex:'남',addr:'서울 노원구 노해로 4321',addr2:'000동 000호'},
+  veh:{in:null,out:null,skip:{in:[],out:[]}},
+  s9:null,
+  s12:{cls:'예비중_I1_2(TH1)',home:'Annie',prev:'- (-)',days:{'화':['505',['리딩','Annie'],['리딩','Annie'],['문법','Tim'],['문법','Tim']],'목':['505',['W','Annie'],['L','Annie']]}},
+  nae:null,sps:[],att:{},
+  adm:[{kind:'입학',exam:true,course:'예비중',at:'2026-11-10 17:00',cls:'예비중_I1_2(TH1)',memos:[{t:'형제 이서윤 재원 중. 예비중 I1 배정, 12/1~12/5 가족 일정으로 12/8(화)부터 등원.',by:'한○○ (상담실)',at:'2026-11-10 18:10'}]}],
+  memos:[{t:'첫 등원 12/8(화). 교재 수령·등원 안내 문자 12/4 발송 예정.',by:'행정실',at:'2026-11-17',pin:true}]}
+];
+// 학적부 상세 데이터가 시안에 없는 형제 (칩 표시용)
+const OTHERS=[
+ {name:'이서진',id:'10000412',course:'고등',cls:'고1_A1_2',ptel1:'010-0000-2002',st:{type:'퇴원',date:'2025-02-28'}},
+ {name:'이서아',id:'10002690',course:'초등',cls:'B4_I2_3',ptel1:'010-0000-2002',st:{type:'재원'}},
+ {name:'이서하',id:'10002691',course:'예비중',cls:'예비중_I1_2',ptel1:'010-0000-2002',st:{type:'재원'}},
+ {name:'이서우',id:'10002833',course:'중등',cls:'중2_M1_5(MW1)',ptel1:'010-0000-2002',st:{type:'재원'}}
+];
+// ===== 계정·권한 (④ 인사 > 계정관리와 연결) =====
+const ACC=[
+ {name:'김○○',dept:'원장',roles:['원장'],sp:true,t:true,fixed:true},
+ {name:'최○○',dept:'중등부 교무팀장',roles:['교무간부','강사'],sp:true,t:true},
+ {name:'정○○',dept:'행정실',roles:['교무간부','상담실'],sp:true,t:false},
+ {name:'한○○',dept:'상담실',roles:['상담실'],sp:false,t:false},
+ {name:'Kaylee',dept:'중등부 강사',roles:['강사'],sp:false,t:false}
+];
+let loginIdx=0;
+function perm(){const a=ACC[loginIdx];if(a.fixed)return{sp:true,t:true};const ok=a.roles.includes('교무간부')||a.roles.includes('상담실');return{sp:ok&&a.sp,t:ok&&a.t}}
+
+// ===== 날짜 =====
+function d2(d){return new Date(d+'T00:00:00')}
+function iso(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function addD(d,n){const t=d2(d);t.setDate(t.getDate()+n);return iso(t)}
+function wd(d){return KO[d2(d).getDay()]}
+function mmdd(d){return d.slice(5).replace('-','/')}
+function mdw(d){return mmdd(d)+'('+wd(d)+')'}
+function weekOf(d){const k=d2(d).getDay();const mon=addD(d,k===0?-6:1-k);return WEEK.map((_,i)=>addD(mon,i))}
+function semOf(d){return SEMS.find(s=>d>=s.from&&d<=s.to)||null}
+function decode(cls){const g=(cls.match(/\(([^)]+)\)/)||[])[1]||'';const map={M:'월',T:'화',W:'수',H:'목',F:'금'};const out={};
+  for(let i=0;i<g.length;i++){const ch=g[i];if(map[ch]){const n=g[i+1];out[map[ch]]=n==='1'?'E':n==='2'?'L':'4';}}return {code:g,types:out}}
+function ready(){return document.getElementById('ready').checked}
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%100003;return h/100003}
+
+// ===== 공통 표시 =====
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2600)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tl(n){return (!TPM&&perm().t)?`<a onclick="toast('${esc(n)} 강사 마이페이지를 새 창으로 엽니다 (시안)')">${esc(n)} ↗</a>`:`<span>${esc(n)}</span>`}
+function tlink(n){return tl(n)}
+function cpBtn(v){return v?`<button class="cp" title="복사" onclick="copyV('${esc(v)}')">⧉</button>`:''}
+function copyV(v){try{navigator.clipboard.writeText(v).catch(()=>{})}catch(e){}toast('복사됨: '+v)}
+function fmtTel(v){const n=(v||'').replace(/\D/g,'').slice(0,11);if(n.length<4)return n;if(n.length<8)return n.slice(0,3)+'-'+n.slice(3);return n.slice(0,3)+'-'+n.slice(3,n.length-4)+'-'+n.slice(-4)}
+function mapUrl(a){return 'https://map.kakao.com/?q='+encodeURIComponent(a)}
+const PHOTO_SVG='<svg width="56" height="56" viewBox="0 0 24 24" fill="#b7bccb"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.6 4.3-7 8.5-7s7.7 2.4 8.5 7z"/></svg>';
+function photoHTML(s){return s.photo?`<img src="${s.photo}" alt="">`:PHOTO_SVG}
+
+// ===== 상태 =====
+function statusAt(s,d){if(s.st.type==='퇴원'&&d>=s.st.date)return '퇴원';if(s.st.type==='재원예정'&&d<s.st.start)return '재원예정';if(s.hyu&&d>=s.hyu.from&&d<=s.hyu.to)return '휴원';return '재원'}
+function badge(st,hyu){
+  if(st.type==='퇴원')return `<span class="bdg b-out">퇴원 ${st.date}</span>`;
+  if(st.type==='재원예정')return `<span class="bdg b-pre">재원 예정 ${st.start}~</span>`;
+  if(st.type==='휴원')return `<span class="bdg b-hyu">휴원 ${hyu.from} ~ ${hyu.to}</span>`;
+  let h='<span class="bdg b-on">재원</span>';
+  if(hyu&&hyu.from>TODAY)h+=` <span class="bdg b-hyu-pre">휴원 예정 ${mmdd(hyu.from)} ~ ${mmdd(hyu.to)}</span>`;
+  return h}
+function stClass(t){return {'휴원':'s-hyu','퇴원':'s-out','재원예정':'s-pre'}[t]||''}
+function miniBadge(st){const m={'재원':'b-on','휴원':'b-hyu','퇴원':'b-out','재원예정':'b-pre'}[st.type];return `<span class="bdg ${m}">${st.type==='재원예정'?'재원 예정':st.type}</span>`}
+
+// ===== 형제 (학부모 연락처1 동일 = 형제) =====
+function sibsOf(s){const p=s.x.ptel1;if(!p)return [];
+  return [...STU.filter(z=>z!==s&&z.x.ptel1===p).map(z=>({name:z.name,id:z.x.exam,course:z.course,cls:curCls(z),st:z.st,idx:STU.indexOf(z)})),...OTHERS.filter(o=>o.ptel1===p).map(o=>({name:o.name,id:o.id,course:o.course,cls:o.cls,st:o.st,idx:null}))]}
+function recNow(z){const sem=semOf(TODAY);return (sem&&z[sem.id])||z.s9||z.s12}
+function curCls(z){return recNow(z).cls}
+function crsChip(c){return `<span class="crs c-${c}">${c}</span>`}
+function admCur(s){return [...(s.adm||[])].filter(a=>!a.plan).sort((a,b)=>a.at<b.at?1:-1)[0]||null}
+function admPlan(s){return (s.adm||[]).find(a=>a.plan&&a.at>TODAY)||null}
+function xOf(s){return Object.assign({},s.x,{sib:sibsOf(s).map(b=>`${b.name} (${b.id})`).join(', ')||'-'})}
+const EXTRA=new Proxy({},{get:(_,k)=>{const s=STU.find(z=>z.name===k);return s?xOf(s):{}}});
+
+// ===== 수업 항목 계산 =====
+function regLessons(rec){// 정규반 패턴 → [{day,ri,subj,t,room}]
+  const dc=decode(rec.cls);const out=[];
+  Object.keys(dc.types).forEach(d=>{const t=dc.types[d];const arr=rec.days[d]||[];const room=arr[0];
+    for(let ri=0;ri<4;ri++){let les=null;if(t==='4')les=arr[ri+1];else if(t==='E'&&ri<2)les=arr[ri+1];else if(t==='L'&&ri>=2)les=arr[ri-1];
+      if(les)out.push({day:d,ri,subj:les[0],t:les[1],room})}});
+  return out}
+function itemsOn(s,d){// 그 날짜의 실제 수업 (정규·내신·특강)
+  const st=statusAt(s,d);if(st!=='재원')return {st,items:[]};
+  const dw=wd(d);const items=[];const sem=semOf(d);const rec=sem?s[sem.id]:null;
+  if(rec&&!(sem.id==='s12'&&!ready()))regLessons(rec).filter(l=>l.day===dw).forEach(l=>items.push({kind:'정규',start:SLOT_T[l.ri][0],end:SLOT_T[l.ri][1],per:(l.ri+1),subj:l.subj,t:l.t,room:l.room,cls:rec.cls}));
+  if(s.nae&&d>=s.nae.from&&d<=s.nae.to&&s.nae.days[dw])s.nae.days[dw].forEach(r=>items.push({kind:'내신',start:r[0],end:r[1],per:parseInt(r[2]),subj:r[3],t:r[4],room:r[5],cls:s.nae.cls}));
+  (s.sps||[]).forEach(sp=>{if(d>=sp.from&&d<=sp.to&&sp.days[dw])sp.days[dw].forEach(r=>items.push({kind:'특강',start:r[0],end:r[1],per:parseInt(r[2]),subj:r[3],t:r[4],room:r[5],cls:sp.name}))});
+  items.sort((a,b)=>a.start<b.start?-1:1);return {st,items}}
+function mergeItems(items){const out=[];items.forEach(it=>{const p=out[out.length-1];
+  if(p&&p.kind===it.kind&&p.subj===it.subj&&p.t===it.t&&p.room===it.room&&p.cls===it.cls&&p.end<=it.start&&gapOK(p.end,it.start)){p.end=it.end;p.per2=it.per}else out.push(Object.assign({},it))});
+  out.forEach((a,i)=>out.forEach((b,j)=>{if(i!==j&&a.kind!==b.kind&&a.start<b.end&&b.start<a.end){a.cf=true}}));return out}
+function gapOK(e,s){const m=x=>+x.slice(0,2)*60+ +x.slice(3);return m(s)-m(e)<=10}
+function perTxt(it){return it.per2?`${it.per}–${it.per2}교시`:`${it.per}교시`}
+
+// ===== 출결 (조회 전용) =====
+// 출결 정의 — 정규반 > 출결관리와 동일: 출결 4종 + 결석구분 5종(기타는 상세사유)
+const ATT_ST=['출석','지각','조퇴','결석'];const ABS_WHY=['개인사정','병결','수련회','체험학습','기타'];
+function attRec(s,d,kind){const k=d+'|'+kind;const v=s.att&&s.att[k];if(v)return typeof v==='string'?{st:v}:v;
+  if(d>TODAY)return {st:'예정'};if(d===TODAY)return {st:'미처리'};
+  const r=hash(s.name+k);return r<0.03?{st:'지각'}:r<0.04?{st:'조퇴'}:r<0.055?{st:'결석',why:'개인사정'}:r<0.065?{st:'결석',why:'병결'}:{st:'출석'}}
+function attOf(s,d,kind){return attRec(s,d,kind).st}
+function whyTxt(r){return r.st!=='결석'?'':r.why==='기타'&&r.detail?`기타 · ${r.detail}`:(r.why||'')}
+const ROLE_ORDER=['원장','교무간부','상담실','강사','차량부'];const CM_ROLES=['교무간부','상담실'];
+function sortRoles(r){return [...r].sort((a,b)=>ROLE_ORDER.indexOf(a)-ROLE_ORDER.indexOf(b))}
+let TPM=false;function H(n){return TPM?'tp_'+n:n}
+
+// ===== 시간표(격자) =====
+function gridHTML(rows,items,opt){// rows:[{key,label,sub}] items:[{day,key,subj,t,room}]
+  const td=opt.today;const hasSat=items.some(i=>i.day==='토'),hasSun=items.some(i=>i.day==='일');
+  const cols=[...DAYS,...(hasSat?['토']:[]),...(hasSun?['일']:[])];const active=new Set(items.map(i=>i.day));
+  const nm=opt.link?tl:(n=>`<span>${esc(n)}</span>`);const kc=opt.kc||'k4';
+  let h=`<table class="tt"><thead><tr><th class="pcol">교시</th>${cols.map(d=>`<th class="${active.has(d)?'':'off'}${d===td?' today':''}">${d}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(r=>{h+=`<tr><td class="per">${r.label}<small>${r.sub||''}</small></td>`;
+    cols.forEach(d=>{const on=d===td?' today':'';if(!active.has(d)){h+=`<td class="c off${on}"></td>`;return}
+      const it=items.find(i=>i.day===d&&i.key===r.key);
+      h+=`<td class="c${on}">${it?`<div class="les ${kc}"><b>${esc(it.subj)}</b> · ${nm(it.t)} · <i>${esc(it.room)}</i></div>`:''}</td>`});h+='</tr>'});
+  return h+'</tbody></table>'}
+function regGrid(rec,td,link){return gridHTML(SLOTS.map((s,i)=>({key:i,label:s[0],sub:s[1]})),regLessons(rec).map(l=>({day:l.day,key:l.ri,subj:l.subj,t:l.t,room:l.room})),{today:td,link})}
+function rowsFrom(dayMap){const set={};Object.keys(dayMap).forEach(d=>dayMap[d].forEach(r=>{set[r[0]+'|'+r[2]]={key:r[0]+'|'+r[2],label:r[2],sub:r[0],st:r[0]}}));return Object.values(set).sort((a,b)=>a.st<b.st?-1:1)}
+function itemsFrom(dayMap){const out=[];Object.keys(dayMap).forEach(d=>dayMap[d].forEach(r=>out.push({day:d,key:r[0]+'|'+r[2],subj:r[3],t:r[4],room:r[5]})));return out}
+
+// ===== 목록 · 팝업 이동 =====
+function list(){document.getElementById('list').innerHTML=STU.map((s,i)=>{const st=s.st.type;
+  return `<tr><td>${i+1}</td><td>${s.course}</td><td>${esc(s.name)}</td><td>${esc(s.school)}</td><td>${s.grade}</td><td>${s.veh.in?s.veh.in.bus:''}</td><td>${recNow(s).cls}</td><td>${recNow(s).home}</td><td>${miniBadge(s.st)}</td><td><button class="btn btn-p" onclick="openM(${i})">상세</button></td></tr>`}).join('')}
+let cur=null,base=TODAY,etab='수강이력',ctab='정규',hist=[],sibOpen=false,attMonth=null,attKind='전체',admOpen=null,attSem=null,memoTab='메모',memoAll=false;
+function setTitle(){const t=document.getElementById('mtitle');t.innerHTML=(hist.length?`<span class="back" onclick="goBack()">← ${esc(hist[hist.length-1].name)}의 학적부로</span>`:'')+`"${esc(cur.name)}"의 학적부`}
+function resetView(){base=TODAY;etab='수강이력';ctab='정규';sibOpen=false;attMonth=null;attKind='전체';admOpen=null;attSem=null;memoTab='메모';memoAll=false}
+function openM(i){hist=[];cur=STU[i];resetView();setTitle();render();document.getElementById('dim').classList.add('show');document.querySelector('.mb').scrollTop=0}
+function openSib(i,name){if(i===null){toast(`${name} 학적부를 같은 창에서 엽니다 (시안에는 상세 데이터 없음)`);return}hist.push(cur);cur=STU[i];resetView();setTitle();render();document.querySelector('.mb').scrollTop=0}
+function goBack(){cur=hist.pop();resetView();setTitle();render();document.querySelector('.mb').scrollTop=0}
+function closeM(){document.getElementById('dim').classList.remove('show')}
+function setBase(d){if(d)base=d;render()}
+function setTab(t){etab=t;render()}
+function setCTab(t){ctab=t;render()}
+function goAttHist(){etab='출결이력';attMonth=base.slice(0,7);attSem=(semOf(base)||{}).id||null;render();setTimeout(()=>{const el=document.getElementById('etabs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+
+function ride(veh,dir,day,type,sem){
+  const a=veh[dir];if(!a)return {st:'none'};
+  if(veh.skip[dir].includes(day))return {st:'off'};
+  const run=dir==='in'?(type==='L'?2:1):(type==='E'?1:2);
+  if(noRun(sem,dir,day,run))return {st:'norun',run};
+  return {st:'ok',bus:a.bus,stop:a.stop,time:BUSES[a.bus][dir][a.stop][run-1],run};
+}
+const CLS_START={'4':'17:45','E':'17:45','L':'19:45'},CLS_END={'4':'21:35','E':'19:35','L':'21:35'};
+function vTime(r,dir,t){if(r.st==='none')return `<span class="chip no">미이용</span>`;if(r.st==='off')return `<span class="chip no">미탑승</span>`;if(r.st==='norun')return `<span class="chip stop">운행 없음</span>`;
+  return dir==='in'?`<b class="time" style="margin:0">${r.time}</b> 탑승 <span class="note">(수업 시작 ${CLS_START[t]})</span>`:`<b class="time" style="margin:0">${r.time}</b> 하차 <span class="note">(수업 종료 ${CLS_END[t]})</span>`}
+function rideTxt(r,short){if(r.st==='none')return `<span class="chip no">미이용</span>`;if(r.st==='off')return `<span class="chip no">미탑승</span>`;if(r.st==='norun')return `<span class="chip stop">운행 없음</span>`;
+  return short?`${r.time} <span style="color:#999">(${r.bus})</span>`:`${r.bus} · ${r.stop}<span class="time">${r.time}</span> <span style="color:#aaa;font-size:11px">${r.run}부</span>`}
+
+function vehCards(s,dc,semId){
+  const card=dir=>{const a=s.veh[dir];const io=dir==='in';const lab=io?'등원':'하원';
+    if(!a)return `<div class="vk none"><div class="hd"><span class="dir ${dir}">${lab}</span>이용하지 않음</div></div>`;
+    const b=BUSES[a.bus];
+    const days=dc?DAYS.filter(d=>dc.types[d]).map(d=>{const t=dc.types[d];const r=ride(s.veh,dir,d,t,semId);
+      if(r.st==='off')return `<div class="dy na"><b>${d}</b><strong>미탑승</strong></div>`;
+      if(r.st==='norun')return `<div class="dy na nr"><b>${d}</b><strong>운행 없음</strong></div>`;
+      return `<div class="dy"><b>${d}</b><strong>${r.time}</strong><small>${io?'수업 시작 '+CLS_START[t]:'수업 종료 '+CLS_END[t]}</small></div>`}).join(''):'<span class="note">조회 기준일의 시간표가 없어 시간을 표시할 수 없습니다</span>';
+    return `<div class="vk ${io?'':'o'}"><div class="hd"><span class="dir ${dir}">${lab}</span><span class="bus">${a.bus}</span><span class="area">${b.area}</span><a onclick="toast('${a.bus} 코스 지도를 엽니다 (시안)')">코스 보기</a></div>
+      <div class="stop"><span>${io?'탑승정거장':'하차정거장'}</span>${a.stop}</div>
+      <div class="body"><div class="days">${days}</div>
+      <div class="staff">기사 ${b.driver} ${b.dTel}<br>보조교사 ${b.aide} ${b.aTel}</div></div></div>`};
+  return `<div class="vc2">${card('in')}${card('out')}</div>`}
+
+let view=1,mpIdx=0,mpTab='in',sheet=null;
+function smOpen(h){document.getElementById('smb').innerHTML=h;document.getElementById('sm').classList.add('show')}
+function smClose(){document.getElementById('sm').classList.remove('show')}
+// ---- 차량 수정 (CM)
+let vd=null;
+function openVeh(){vd=JSON.parse(JSON.stringify(cur.veh));drawVeh()}
+function vSet(dir,key,val){if(key==='use'){vd[dir]=val?{bus:Object.keys(BUSES)[0],stop:Object.keys(BUSES[Object.keys(BUSES)[0]][dir])[0]}:null}
+  else if(key==='bus'){vd[dir]={bus:val,stop:Object.keys(BUSES[val][dir])[0]}}else if(key==='stop'){vd[dir].stop=val}
+  drawVeh()}
+function vSkip(dir,day,on){const a=vd.skip[dir];const i=a.indexOf(day);if(on&&i<0)a.push(day);if(!on&&i>=0)a.splice(i,1);drawVeh()}
+function vSame(){if(!vd.in)return;const b=vd.in.bus;vd.out={bus:b,stop:Object.keys(BUSES[b].out)[0]};drawVeh()}
+function vehForm(v,dir,days,set,skipFn){const a=v[dir];const t=dir==='in'?'등원':'하원';
+  return `<div><div class="fld"><label style="color:#333;font-weight:500;font-size:14px">${t} 차량</label>
+  <label style="font-size:13px;color:#555;display:flex;gap:6px;align-items:center"><input type="checkbox" ${a?'':'checked'} onchange="${set}('${dir}','use',!this.checked)"> ${t}차량을 이용하지 않음</label></div>
+  <div class="fld"><label>차량호차</label><select ${a?'':'disabled'} onchange="${set}('${dir}','bus',this.value)">${a?Object.keys(BUSES).map(b=>`<option ${b===a.bus?'selected':''}>${b}</option>`).join(''):'<option>-</option>'}</select></div>
+  <div class="fld"><label>${dir==='in'?'탑승정거장':'하차정거장'}</label><select ${a?'':'disabled'} onchange="${set}('${dir}','stop',this.value)">${a?Object.keys(BUSES[a.bus][dir]).map(st=>`<option ${st===a.stop?'selected':''}>${st}</option>`).join(''):'<option>-</option>'}</select></div>
+  ${a?`<div class="fld"><label>${t} 이용 요일 (해제 = 미탑승)</label><div class="chips">${days.map(d=>`<label><input type="checkbox" ${v.skip[dir].includes(d)?'':'checked'} onchange="${skipFn}('${dir}','${d}',!this.checked)">${d}</label>`).join('')}</div></div>`:''}
+  ${a?`<div class="note">기사 ${BUSES[a.bus].driver} · 보조교사 ${BUSES[a.bus].aide}</div>`:''}</div>`}
+function drawVeh(){
+  const sem=semOf(base)||SEMS[0];const rec=cur[sem.id]||recNow(cur);const dc=decode(rec.cls);const days=DAYS.filter(d=>dc.types[d]);
+  let pv=`<table class="vt" style="margin-top:6px"><thead><tr><th>요일</th><th>등원 탑승시간</th><th>하원 하차시간</th></tr></thead><tbody>${days.map(d=>{const t=dc.types[d];return `<tr><td class="d">${d}</td><td>${vTime(ride(vd,'in',d,t,sem.id),'in',t)}</td><td>${vTime(ride(vd,'out',d,t,sem.id),'out',t)}</td></tr>`}).join('')}</tbody></table>`;
+  smOpen(`<h4>"${cur.name}" 차량 수정</h4>
+  <div class="cols">${vehForm(vd,'in',days,'vSet','vSkip')}${vehForm(vd,'out',days,'vSet','vSkip')}</div>
+  ${vd.in?`<a style="color:var(--pri);font-size:12px;cursor:pointer" onclick="vSame()">↳ 하원도 등원과 같은 호차로 지정</a>`:''}
+  <div style="margin-top:16px;font-weight:500">요일별 미리보기 <span class="note">— ${sem.name} · ${rec.cls} 수업그룹 기준 자동 계산</span></div>${pv}
+  <div class="smf"><button class="btn btn-g" onclick="smClose()">취소</button><button class="btn btn-p" onclick="saveVeh()">저장</button></div>`)}
+function saveVeh(){cur.veh=vd;smClose();render();list();toast('차량 정보가 저장되었습니다 · 학생/학부모 마이페이지에도 같은 값이 반영됩니다')}
+
+// ---- 마이페이지 (모바일)
+let md=null;
+function renderMP(){
+  const s=STU[mpIdx];const sem=s[semOf(TODAY).id]?semOf(TODAY):SEMS.find(x=>s[x.id]&&x.from>TODAY);const rec=s[sem.id];const dc=decode(rec.cls);const days=DAYS.filter(d=>dc.types[d]);
+  const a=s.veh[mpTab];const t=mpTab==='in'?'등원':'하원';
+  let wk=`<div class="wk"><b>요일별 차량 시간</b> <span style="font-size:11px;color:#999">${sem.name} · ${rec.cls}</span>
+   <table><thead><tr><th>요일</th><th>등원 탑승</th><th>하원 하차</th></tr></thead><tbody>${days.map(d=>`<tr><td>${d}</td><td>${vTime(ride(s.veh,'in',d,dc.types[d],sem.id),'in',dc.types[d])}</td><td>${vTime(ride(s.veh,'out',d,dc.types[d],sem.id),'out',dc.types[d])}</td></tr>`).join('')}</tbody></table></div>`;
+  let body;
+  if(!a){body=`<div style="padding:30px 0;text-align:center;color:#888;border-top:2px solid #999;border-bottom:1px solid #eee">${t}차량을 이용하지 않습니다.</div>`}
+  else{const b=BUSES[a.bus];body=`<table class="mpt"><tr><th>운행지역</th><td>${b.area}</td></tr><tr><th>차량</th><td>${a.bus}</td></tr><tr><th>${mpTab==='in'?'탑승정거장':'하차정거장'}</th><td>${a.stop}</td></tr>
+   <tr><th>${mpTab==='in'?'탑승시간':'하차시간'}</th><td>${days.map(d=>`${d} ${vTime(ride(s.veh,mpTab,d,dc.types[d],sem.id),mpTab,dc.types[d])}`).join('<br>')}</td></tr>
+   <tr><th>기사</th><td>${b.driver}</td></tr><tr><th>기사연락처</th><td>${b.dTel}</td></tr><tr><th>보조교사</th><td>${b.aide}</td></tr><tr><th>보조교사연락처</th><td>${b.aTel}</td></tr><tr><th>코스</th><td><button class="btn" style="background:#f2f2f2">보기</button></td></tr></table>`}
+  let sh='';
+  if(sheet){const v=md;const dd=v[mpTab];
+    sh=`<div class="sheet show"><h4>${t}차량 선택</h4>
+    <div class="fld"><label>차량호차</label><select onchange="mSet('bus',this.value)">${Object.keys(BUSES).map(x=>`<option ${dd&&x===dd.bus?'selected':''}>${x}</option>`).join('')}</select><div class="cap">운행지역: ${BUSES[dd.bus].area}</div></div>
+    <div class="fld"><label>${mpTab==='in'?'탑승정거장':'하차정거장'}</label><select onchange="mSet('stop',this.value)">${Object.keys(BUSES[dd.bus][mpTab]).map(x=>`<option ${x===dd.stop?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="fld"><label>이용 요일</label><div class="chips">${days.map(d=>`<label><input type="checkbox" ${v.skip[mpTab].includes(d)?'':'checked'} onchange="mSkip('${d}',!this.checked)">${d}</label>`).join('')}</div></div>
+    <div class="cap">${days.map(d=>`${d}요일 ${vTime(ride(v,mpTab,d,dc.types[d],sem.id),mpTab,dc.types[d])}`).join('<br>')}<br>수업 시간표에 맞춰 시간이 자동으로 정해집니다.</div>
+    ${mpTab==='in'?`<div style="border-top:1px solid #eee;padding-top:12px;margin-bottom:12px"><label style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px"><input type="checkbox" ${v._same?'checked':''} onchange="mSame(this.checked)"> 하원도 같은 차량(${dd.bus})을 이용합니다</label>
+      ${v._same?`<div class="fld" style="margin-top:8px"><label>하차정거장</label><select onchange="md.out.stop=this.value;renderMP()">${Object.keys(BUSES[dd.bus].out).map(x=>`<option ${v.out&&x===v.out.stop?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="cap">${days.map(d=>`${d}요일 ${vTime(ride(v,'out',d,dc.types[d],sem.id),'out',dc.types[d])}`).join('<br>')}</div>`:`<div class="cap">체크하지 않으면 하원차량은 [하원차량] 탭에서 따로 선택합니다.</div>`}</div>`:''}
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1;background:#eee;padding:10px" onclick="sheet=null;renderMP()">취소</button><button class="mpbtn" style="flex:2" onclick="mSave()">저장</button></div></div>`}
+  document.getElementById('mp').innerHTML=`
+  <div class="phone"><div class="scr"><div class="mph">TOPIA어학원 <span>중계 · ${s.name}</span></div><div class="mpc">
+    <h2>차량정보</h2>${wk}
+    <div class="mptabs"><div class="${mpTab==='in'?'on':''}" onclick="mpTab='in';sheet=null;renderMP()">등원차량</div><div class="${mpTab==='out'?'on':''}" onclick="mpTab='out';sheet=null;renderMP()">하원차량</div></div>
+    ${body}
+    <div class="mprow"><label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" ${a?'':'checked'} onchange="mUse(!this.checked)"> ${t}차량을 이용하지 않습니다.</label><button class="mpbtn" onclick="mOpen()">차량 재선택</button></div>
+  </div></div>${sh}</div>
+  <div class="anno"><h3>마이페이지 차량정보 개선</h3>
+   <label style="font-size:13px">학생 선택 <select onchange="mpIdx=+this.value;sheet=null;renderMP()">${STU.map((x,i)=>`<option value="${i}" ${i===mpIdx?'selected':''}>${x.name}</option>`).join('')}</select></label>
+   <ul>
+    <li><b>요일별 차량 시간</b>을 맨 위에 추가 — 등원·하원을 한눈에. 학적부와 같은 계산 규칙(등원 = 수업 시작, 하원 = 수업 종료 기준)을 씁니다.</li>
+    <li>등원차량/하원차량 탭은 그대로, 각 탭에 <b>그 차량의 기사·보조교사</b>를 따로 표시 (등원·하원 호차가 달라도 정확).</li>
+    <li>'탑승시간' 한 칸 → <b>요일별 시간</b>으로.</li>
+    <li>[차량 재선택]: 호차 → 정거장 → <b>이용 요일</b> 선택. 시간은 입력하지 않고 자동 계산.</li><li>등원차량을 고를 때 <b>'하원도 같은 차량을 이용합니다'</b>를 체크하면 하차정거장만 골라 하원까지 한 번에 저장.</li>
+    <li>저장한 값은 CM 학적부 [차량 수정]과 같은 데이터 — 어느 쪽에서 바꿔도 같은 값.</li>
+   </ul></div>`;
+}
+function mOpen(){const s=STU[mpIdx];md=JSON.parse(JSON.stringify(s.veh));if(!md[mpTab]){const b=Object.keys(BUSES)[0];md[mpTab]={bus:b,stop:Object.keys(BUSES[b][mpTab])[0]}}
+  md._same=!!(md.in&&(!md.out||md.out.bus===md.in.bus));if(mpTab==='in'&&md._same)mSyncOut();sheet=1;renderMP()}
+function mSyncOut(){const b=md.in.bus;if(!md.out||md.out.bus!==b)md.out={bus:b,stop:Object.keys(BUSES[b].out)[0]}}
+function mSame(on){md._same=on;if(on)mSyncOut();renderMP()}
+function mSet(k,v){if(k==='bus')md[mpTab]={bus:v,stop:Object.keys(BUSES[v][mpTab])[0]};else md[mpTab].stop=v;if(mpTab==='in'&&md._same)mSyncOut();renderMP()}
+function mSkip(d,on){const a=md.skip[mpTab];const i=a.indexOf(d);if(on&&i<0)a.push(d);if(!on&&i>=0)a.splice(i,1);renderMP()}
+function mSave(){delete md._same;STU[mpIdx].veh=md;sheet=null;renderMP();list();toast('저장되었습니다 · CM 학적부에도 같은 값이 반영됩니다')}
+function mUse(use){const s=STU[mpIdx];if(!use){s.veh[mpTab]=null;s.veh.skip[mpTab]=[];renderMP();list()}else mOpen()}
+
+// ===== ① CM 학적부 상세 =====
+function pf(label,val,cls){return `<div class="pf ${cls||''}"><label>${label}</label><div class="pcv">${val}</div></div>`}
+function accHTML(label,id,kind){const p=perm();const ok=p.sp;
+  if(!id)return `<span class="acc"><span class="lb">${label}</span><span class="un">미가입</span>${TPM?'':`<button class="hbtn" disabled title="미가입 계정은 바로가기를 할 수 없습니다">${kind} 홈페이지 ↗</button>`}</span>`;
+  if(TPM)return `<span class="acc"><span class="lb">${label}</span>${esc(id)}</span>`;
+  return `<span class="acc"><span class="lb">${label}</span>${esc(id)}<button class="hbtn" ${ok?'':'disabled title="학적부 바로가기 권한이 없습니다 (인사 > 계정관리에서 설정)"'} onclick="askGo('${kind}')">${kind} 홈페이지 ↗</button>${ok?'':'<span class="lock">🔒 권한 없음</span>'}</span>`}
+function sibChip(b){const inner=`${crsChip(b.course)}<b>${esc(b.name)}</b><span class="scl">${esc(b.cls)}</span>${miniBadge(b.st)}`;
+  return TPM?`<span class="sb ro">${inner}</span>`:`<span class="sb" onclick="openSib(${b.idx},'${esc(b.name)}')" title="${esc(b.name)} 학적부로 이동">${inner}</span>`}
+function pinHTML(s){const m=(s.memos||[]).find(x=>x.pin);if(!m||TPM)return '';
+  return `<div class="pband pinrow" title="${esc(m.t)}"><span class="lb">중요 메모</span><span class="pst">★</span><span class="pt">${esc(m.t)}</span><span class="pm">${esc(m.by)} · ${m.at}</span><a class="lnk" onclick="goMemo('메모')">메모 보기</a></div>`}
+function profileHTML(s){const x=s.x;const sem=semOf(TODAY);const rc=recNow(s);
+  const sibs=sibsOf(s);const lim=TPM?99:4;const shown=sibOpen?sibs:sibs.slice(0,lim);const ac=admCur(s),pl=admPlan(s);
+  return `<div class="pc ${stClass(s.st.type)}">
+   <div class="pph"><div class="img">${photoHTML(s)}</div></div>
+   <div class="pmain">
+    <div class="prow"><span class="pnm">${esc(s.name)}<small>${esc(s.eng)}</small></span>${badge(s.st,s.hyu)}${crsChip(s.course)}<span class="clsc">${s.st.type==='퇴원'?'최종 반 ':s.st.type==='재원예정'?'배정 반 ':''}${rc.cls}</span>${pl?`<span class="nxt" title="과정이동 예정">→ ${crsChip(pl.course)} ${mmdd(pl.at)}부터</span>`:''}
+     ${TPM?'':`<div class="pacts"><button class="btn btn-p" onclick="openEdit()">정보수정</button><button class="btn btn-g" onclick="toast('문자·알림톡 발송 메뉴를 새 탭으로 엽니다 (기존 기능)')">문자 보내기</button></div>`}</div>
+    <div class="pgrid">
+     ${pf('학교 · 학년',`${esc(s.school)} · ${s.grade}`)}${pf('성별',x.sex)}${pf('입학일',s.enter)}${pf('할인',s.disc)}
+     ${pf('수험번호',`${x.exam}${cpBtn(x.exam)}`)}${pf('현재 과정',ac?`${s.course} <span class="note">${ac.kind==='입학'?s.enter:ac.at.slice(0,10)}부터</span><a class="lnk" onclick="${H('goMemo')}('입학')">이력 ↓</a>`:s.course)}${pf('학생 연락처',x.tel?`${x.tel}${cpBtn(x.tel)}`:'-')}${pf('학부모',esc(x.parent))}
+     ${pf('학부모 연락처1',x.ptel1?`${x.ptel1}${cpBtn(x.ptel1)}`:'-')}${pf('학부모 연락처2',x.ptel2?`${x.ptel2}${cpBtn(x.ptel2)}`:'-')}
+     ${pf('주소',`<span>${esc(x.addr)}${x.addr2?', '+esc(x.addr2):''}</span>${TPM?'':`<a class="maplink" href="${mapUrl(x.addr)}" target="_blank" rel="noopener" title="도로명 주소로 카카오맵 검색 (상세주소 제외)">카카오맵 ↗</a>`}`,'sp2')}
+    </div>
+    <div class="pband">${accHTML('학생ID',x.sid,'학생')}${accHTML('학부모ID',x.pid,'학부모')}</div>
+    <div class="pband"><span class="lb">형제자매</span><span class="sibs2">${sibs.length?shown.map(sibChip).join('')+(sibs.length>lim&&!sibOpen?`<span class="sbmore" onclick="sibOpen=true;render()">+${sibs.length-lim}명</span>`:''):'<span class="note">없음</span>'}</span>
+     ${TPM?'':'<span class="note" style="margin-left:auto">학부모 연락처1이 같은 학생 · 최대 4명 표시 · 누르면 형제 학적부로</span>'}</div>
+    ${pinHTML(s)}
+   </div></div>`}
+
+function regTab(s){const sem=semOf(base);const rec=sem?s[sem.id]:null;const stD=statusAt(s,base);
+  if(!sem)return `<div class="msg"><b>해당 날짜에 조회할 학기가 없습니다</b>현재 학기와, 시간표가 셋팅된 다음 학기까지만 조회됩니다.</div>`;
+  if(stD==='재원예정'&&!rec)return `<div class="banner pre">재원 예정(${s.st.start}부터)입니다. ${sem.name}에는 배정된 반이 없습니다. [다음 학기 개강일]을 누르면 배정된 반의 시간표를 볼 수 있습니다.</div>`;
+  if(stD==='퇴원')return `<div class="banner out">퇴원(${s.st.date}) 이후 날짜입니다. 조회 기준일을 퇴원 전으로 바꾸면 당시 시간표를 볼 수 있습니다.</div>`;
+  if(!rec)return `<div class="msg"><b>${sem.name}에 배정된 정규반이 없습니다</b>과정이동 또는 반 배정 후 조회됩니다.</div>`;
+  const dc=decode(rec.cls);const [pc,ph]=rec.prev.split(' (');
+  let h=`<div class="kv4">${pf('반명',rec.cls)}${pf('수업그룹',`${dc.code} · `+Object.keys(dc.types).sort((a,b)=>DAYS.indexOf(a)-DAYS.indexOf(b)).map(d=>`${d} ${dc.types[d]==='4'?4:2}교시`).join(' · '),'sp2')}${pf('담임',tl(rec.home))}${pf('직전 학기반',pc,'dimf')}${pf('직전 학기 담임',ph.replace(')',''),'dimf')}</div>`;
+  if(sem.id==='s12'&&!ready())return h+`<div class="msg"><b>${sem.name} 시간표가 아직 셋팅되지 않았습니다</b>배정된 반(${rec.cls})만 표시합니다.</div>`;
+  if(stD==='재원예정')h+=`<div class="banner pre">재원 예정(${s.st.start}부터)입니다. 시작일 전에는 수업이 없습니다. 아래는 배정된 반의 시간표입니다.</div>`;
+  if(stD==='휴원')h+=`<div class="banner hyu">휴원 기간(${s.hyu.from} ~ ${s.hyu.to})입니다. 이 기간에는 수업이 없습니다. 아래는 배정된 반의 시간표입니다.</div>`;
+  h+=`<div class="${stD==='휴원'||stD==='재원예정'?'ttdim':''}">${regGrid(rec,wd(base),true)}</div>`;
+  return h+`<div class="legend"><span>파란 박스 = 조회 기준일 요일</span><span>칸 = 과목 · 강사 · 강의실</span><span>토·일은 수업이 있을 때만 표시</span></div>`}
+
+function naeTab(s){if(!s.nae)return `<div class="msg"><b>수강 중인 내신반이 없습니다</b></div>`;const n=s.nae;const inP=base>=n.from&&base<=n.to;
+  let h=`<div class="kv4">${pf('반명',esc(n.cls))}${pf('기간',`${n.from} ~ ${n.to}`,'sp2')}${pf('조',n.jo)}${pf('담임',tl(n.home))}${pf('직전',n.prev,'dimf')}</div>`;
+  if(!inP)h+=`<div class="banner info">조회 기준일(${mdw(base)})은 내신 기간이 아닙니다. 기간 중 시간표를 흐리게 보여줍니다.</div>`;
+  return h+`<div class="${inP?'':'ttdim'}">${gridHTML(rowsFrom(n.days),itemsFrom(n.days),{today:wd(base),link:true,kc:'kN'})}</div><div class="legend"><span>내신반 자체 교시 · 시간 기준</span></div>`}
+
+function spState(sp){return base<sp.from?'pre':base>sp.to?'end':'ing'}
+function spTab(s){const sps=s.sps||[];if(!sps.length)return `<div class="msg"><b>수강 중인 특강이 없습니다</b></div>`;
+  const ord={ing:0,pre:1,end:2};const L={ing:'진행 중',pre:'예정',end:'종료'};
+  const list=[...sps].sort((a,b)=>ord[spState(a)]-ord[spState(b)]);
+  let h=`<div class="spl">${list.map(sp=>{const k=spState(sp);const dd=Object.keys(sp.days).map(d=>`${d} ${sp.days[d][0][0]}–${sp.days[d][sp.days[d].length-1][1]}`).join(', ');
+   const tt=[...new Set(Object.values(sp.days).flat().map(r=>r[4]))];const rm=[...new Set(Object.values(sp.days).flat().map(r=>r[5]))];
+   return `<div class="spc ${k==='end'?'end':''}"><h5>${esc(sp.name)} <span class="ss ${k}">${L[k]}</span></h5><dl><dt>기간</dt><dd>${sp.from} ~ ${sp.to}</dd><dt>요일·시간</dt><dd>${dd}</dd><dt>강사</dt><dd>${tt.map(tl).join(', ')}</dd><dt>강의실</dt><dd>${rm.join(', ')}</dd><dt>교재</dt><dd>${esc(sp.book)}</dd><dt>수강료</dt><dd>${esc(sp.fee)}<span class="ex">예시값</span></dd></dl></div>`}).join('')}</div>`;
+  const wk=weekOf(base);const act=sps.filter(sp=>wk.some(d=>d>=sp.from&&d<=sp.to));
+  if(!act.length)return h+`<div class="banner info">조회 기준일이 있는 주(${mdw(wk[0])} ~ ${mdw(wk[6])})에는 진행되는 특강이 없습니다.</div>`;
+  const dm={};act.forEach(sp=>Object.keys(sp.days).forEach(d=>{const dt=wk[WEEK.indexOf(d)];if(dt>=sp.from&&dt<=sp.to)(dm[d]=dm[d]||[]).push(...sp.days[d])}));
+  return h+`<div style="font-size:13px;font-weight:500;margin:4px 0 8px">이번 주 특강 시간표 <span class="note">${mdw(wk[0])} ~ ${mdw(wk[6])}</span></div>${gridHTML(rowsFrom(dm),itemsFrom(dm),{today:wd(base),link:true,kc:'kS'})}<div class="legend"><span>특강 자체 교시 · 시간 기준</span></div>`}
+
+function allTab(s){const wk=weekOf(base);let rows='';let anyCf=false;
+  wk.forEach(d=>{const r=itemsOn(s,d);const its=mergeItems(r.items);const isT=d===base;
+    if(r.st!=='재원'){if(['토','일'].includes(wd(d))&&!its.length)return;rows+=`<tr><td class="dt ${isT?'today':''}">${mdw(d)}</td><td colspan="6"><span class="as a-${r.st==='휴원'?'휴원':'예정'}">${r.st==='휴원'?'휴원 기간':r.st==='퇴원'?'퇴원':'재원 전'}</span></td></tr>`;return}
+    if(!its.length)return;
+    its.forEach((it,i)=>{if(it.cf)anyCf=true;rows+=`<tr class="${it.cf?'cf':''}">${i===0?`<td class="dt ${isT?'today':''}" rowspan="${its.length}">${mdw(d)}</td>`:''}<td>${it.start}–${it.end}</td><td><span class="kt k-${it.kind}">${it.kind}</span></td><td>${perTxt(it)}</td><td><b style="font-weight:500">${esc(it.subj)}</b> <span class="note">${esc(it.cls)}</span></td><td>${tl(it.t)} · ${esc(it.room)}</td><td>${it.cf?'<span class="warn">⚠ 시간 겹침</span>':''}</td></tr>`})});
+  if(!rows)rows=`<tr><td colspan="7" style="text-align:center;color:#999;padding:20px">이 주에는 수업이 없습니다</td></tr>`;
+  return `<div style="font-size:13px;margin-bottom:8px"><b style="font-weight:500">${mdw(wk[0])} ~ ${mdw(wk[6])}</b> <span class="note">조회 기준일이 있는 주의 실제 수업 · 정규·내신·특강을 시간순으로</span>${anyCf?' <span class="warn">· 시간이 겹치는 수업이 있습니다</span>':''}</div>
+   <table class="wl"><thead><tr><th>날짜</th><th>시간</th><th>구분</th><th>교시</th><th>과목 · 반</th><th>강사 · 강의실</th><th></th></tr></thead><tbody>${rows}</tbody></table>`}
+
+function courseHTML(s){const sem=semOf(base);const showNae=['중등','예비고','고등'].includes(s.course);
+  const spCnt=(s.sps||[]).filter(sp=>spState(sp)!=='end').length;const allOn=document.getElementById('allOn').checked;
+  if(!allOn&&ctab==='전체')ctab='정규';if(!showNae&&ctab==='내신')ctab='정규';
+  const tabs=[allOn?['전체',''] :null,['정규',''],showNae?['내신',s.nae?'1':'']:null,['특강',spCnt?String(spCnt):'']].filter(Boolean);
+  let body=ctab==='전체'?allTab(s):ctab==='내신'?naeTab(s):ctab==='특강'?spTab(s):regTab(s);
+  return `<div class="sec ${TPM?'':'new'}"><div class="sech"><h3>수강정보 ${TPM?'<span class="note">보기 전용</span>':'<span class="newlbl">개선</span>'}</h3></div>
+   <div class="datebar"><span>조회 기준일</span><input type="date" value="${base}" onchange="${H('setBase')}(this.value)">
+    <button class="btn btn-g" onclick="${H('setBase')}('${TODAY}')">오늘</button><button class="btn btn-g" ${ready()?'':'disabled'} onclick="${H('setBase')}('2026-12-01')">다음 학기 개강일</button>
+    <span class="resolved">${sem?`<b>${sem.name}</b> · ${mdw(base)}`:'해당 날짜의 학기가 없습니다'}</span></div>
+   <div class="ctabs">${tabs.map(t=>`<div class="${ctab===t[0]?'on':''}" onclick="${H('setCTab')}('${t[0]}')">${t[0]}${t[1]?`<span class="cnt">${t[1]}</span>`:''}</div>`).join('')}</div>
+   ${body}</div>`}
+
+function attEditable(s,d){return !TPM&&statusAt(s,d)==='재원'}
+function hasClass(s,d){const r=itemsOn(s,d);return r.items.length>0||(r.st==='휴원'&&!['토','일'].includes(wd(d)))}
+function attDays(s){const prev=[],next=[];let d=base;for(let i=0;i<28&&prev.length<2;i++){d=addD(d,-1);if(hasClass(s,d))prev.unshift(d)}
+  d=base;for(let i=0;i<28&&next.length<2;i++){d=addD(d,1);if(hasClass(s,d))next.push(d)}return [...prev,base,...next]}
+function attChip(r){return `<span class="as a-${r.st}">${r.st}</span>${r.st==='결석'&&r.why?`<span class="why">${esc(whyTxt(r))}</span>`:''}`}
+function attCard(s,d){const r=itemsOn(s,d);const isB=d===base;const lab=`${mdw(d)}${d===TODAY?' <span class="tdy">오늘</span>':''}`;
+  if(r.st==='휴원'&&!['토','일'].includes(wd(d)))return `<div class="atd ${isB?'today':''}"><b>${lab}</b><div class="ln"><span class="as a-휴원">휴원</span></div></div>`;
+  const kinds=[...new Set(r.items.map(i=>i.kind))];
+  if(!kinds.length)return `<div class="atd none ${isB?'today':''}"><b>${lab}</b><div class="ln"><span class="note">수업 없음</span></div></div>`;
+  return `<div class="atd ${isB?'today':''}"><b>${lab}</b>${kinds.map(k=>{const a=attRec(s,d,k);const ed=attEditable(s,d);
+    return `<div class="ln"><span class="kt k-${k}">${k}</span>${attChip(a)}${ed?`<button class="aed" onclick="openAtt('${d}','${k}')">${['미처리','예정'].includes(a.st)?'등록':'수정'}</button>`:''}</div>`}).join('')}</div>`}
+function attHTML(s){const days=attDays(s);const cells=days.map(d=>attCard(s,d));
+  const miss=TPM?0:days.filter(d=>d<=TODAY).reduce((n,d)=>n+[...new Set(itemsOn(s,d).items.map(i=>i.kind))].filter(k=>attOf(s,d,k)==='미처리').length,0);
+  const ym=base.slice(0,7);const cnt={'출석':0,'지각':0,'조퇴':0,'결석':0};let tot=0;
+  for(let d=ym+'-01';d.slice(0,7)===ym&&d<=TODAY;d=addD(d,1)){const r=itemsOn(s,d);if(r.items.some(i=>i.kind==='정규')){const a=attOf(s,d,'정규');if(a in cnt){cnt[a]++;tot++}}}
+  const rate=tot?Math.round((cnt['출석']+cnt['지각']+cnt['조퇴'])/tot*100):null;
+  const head=TPM?`<h3>출결</h3><span class="note">보기 전용 · 출결 입력은 강사 마이페이지 출결 메뉴에서(기존)</span>`:`<h3>출결 <span class="newlbl">추가</span></h3><span class="note">정규반 › 출결관리와 같은 항목·같은 데이터 · 알림은 학부모 앱 푸시만</span><div class="r"><button class="btn btn-g" onclick="goAttHist()">출결이력 전체 보기 ↓</button></div>`;
+  return `<div class="sec ${TPM?'':'new'}"><div class="sech">${head}</div>
+   <div style="font-size:13px;margin-bottom:8px"><b style="font-weight:500">${mdw(base)}</b> <span class="note">조회 기준일을 가운데에 두고 앞뒤 2 수업일</span>${miss?` <span class="warn">· 미처리 ${miss}건</span>`:''}</div>
+   <div class="att">${cells.join('')}</div>
+   <div class="attsum"><b>${+ym.slice(5)}월 정규반</b>${tot?`<span>출석 ${cnt['출석']}</span><span>지각 ${cnt['지각']}</span><span>조퇴 ${cnt['조퇴']}</span><span>결석 ${cnt['결석']}</span><span>출석률 <span class="rt">${rate}%</span></span>`:'<span class="note">아직 기록이 없습니다</span>'}<span class="note">(${ym}-01 ~ ${base.slice(0,7)===TODAY.slice(0,7)?'오늘':'말일'} 기준 · 출석률 = 출석·지각·조퇴 ÷ 처리 건수, 미처리 제외)</span></div></div>`}
+
+function attHistHTML(s){const sems=SEMS.filter(x=>x.from<=TODAY);const sem=sems.find(x=>x.id===attSem)||semOf(TODAY)||sems[sems.length-1];
+  const months=[];for(let m=sem.from.slice(0,7);m<=sem.to.slice(0,7)&&m<=TODAY.slice(0,7);m=addD(m+'-01',32).slice(0,7))months.push(m);
+  const ym=attMonth&&months.includes(attMonth)?attMonth:months[months.length-1];const rows=[];const meta=s.attMeta||{};
+  const last=ym===TODAY.slice(0,7)?(()=>{let e=ym+'-01';while(addD(e,1).slice(0,7)===ym)e=addD(e,1);return e})():null;
+  for(let d=ym+'-01';d.slice(0,7)===ym;d=addD(d,1)){const r=itemsOn(s,d);
+    if(d>TODAY&&!Object.keys(s.att||{}).some(k=>k.startsWith(d+'|')))continue;
+    if(r.st==='휴원'&&!['토','일'].includes(wd(d))){rows.push({d,k:'-',cls:'-',per:'-',r:{st:'휴원'},by:'-'});continue}
+    const g={};r.items.forEach(i=>{(g[i.kind]=g[i.kind]||[]).push(i)});
+    Object.keys(g).forEach(k=>{if(attKind!=='전체'&&attKind!==k)return;if(d>TODAY&&!(s.att||{})[d+'|'+k])return;const it=g[k];const a=attRec(s,d,k);const m=meta[d+'|'+k];
+      rows.push({d,k,cls:it[0].cls,per:it[0].per===it[it.length-1].per?`${it[0].per}교시`:`${it[0].per}–${it[it.length-1].per}교시`,r:a,
+        by:m?`${esc(m.by)} <span class="edm">${m.prev==='미처리'||m.prev==='예정'?'등록':'수정'} ${m.at.slice(5)}</span>`:a.st==='결석'?'행정실':'-'})})}
+  rows.reverse();
+  return `<div style="display:flex;gap:10px;align-items:center;margin:10px 0"><select onchange="attSem=this.value;attMonth=null;render()">${sems.map(x=>`<option value="${x.id}" ${x.id===sem.id?'selected':''}>${x.name}</option>`).join('')}</select><select onchange="attMonth=this.value;render()">${months.map(m=>`<option value="${m}" ${m===ym?'selected':''}>${+m.slice(5)}월</option>`).join('')}</select>
+   <select onchange="attKind=this.value;render()">${['전체','정규','내신','특강'].map(k=>`<option ${k===attKind?'selected':''}>${k}</option>`).join('')}</select><span class="note">최신순 · 정규반 › 출결관리와 같은 항목 · 사전 등록한 결석은 미래 날짜도 표시</span></div>
+   <table class="hist"><thead><tr><th>출결일자</th><th>구분</th><th>반 · 특강</th><th>교시</th><th>출결</th><th>결석구분</th><th>상세사유</th><th>사유등록자</th><th></th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${mdw(x.d)}</td><td>${x.k==='-'?'-':`<span class="kt k-${x.k}">${x.k}</span>`}</td><td>${esc(x.cls)}</td><td>${x.per}</td><td><span class="as a-${x.r.st}">${x.r.st}</span></td><td>${x.r.st==='결석'?esc(x.r.why||''):''}</td><td>${x.r.st==='결석'&&x.r.why==='기타'?esc(x.r.detail||''):''}</td><td>${x.by}</td><td>${x.k!=='-'&&attEditable(s,x.d)?`<button class="aed" onclick="openAtt('${x.d}','${x.k}')">${['미처리','예정'].includes(x.r.st)?'등록':'수정'}</button>`:''}</td></tr>`).join(''):'<tr><td colspan="9" style="text-align:center;color:#999">기록이 없습니다</td></tr>'}</tbody></table>`}
+
+// ===== 입학·과정 정보 =====
+function admHTML(s){const list=[...(s.adm||[])].sort((a,b)=>a.at<b.at?1:-1);const ac=admCur(s);
+  if(admOpen===null)admOpen=ac?[s.adm.indexOf(ac)]:[];
+  const rows=list.map(a=>{const i=s.adm.indexOf(a);const op=admOpen.includes(i);
+    const kc=a.plan?`<span class="akd k-plan">과정이동 예정</span>`:a.kind==='입학'?(a.exam?`<span class="akd k-in">입학시험</span>`:`<span class="akd k-in">입학시험</span><span class="akd k-no">무시험</span>`):`<span class="akd k-mv">과정이동</span>`;
+    const dl=a.kind==='입학'?(a.exam?`응시 ${a.at}`:`반배정 ${a.at}`):`${a.plan?'이동 예정일':'이동일'} ${a.at}`;
+    return `<div class="adr ${a.plan?'plan':''} ${op?'open':''} ${a===ac?'curr':''}"><div class="adh" onclick="${H('admTog')}(${i})">${crsChip(a.course)}${kc}<span class="adt">${dl}</span><span class="acls">배정반 <b>${esc(a.cls)}</b></span>${a===ac?'<span class="nowt">현재 과정</span>':''}<span class="amc">${a.memos.length?`메모 ${a.memos.length}`:'메모 없음'} <i>${op?'▴':'▾'}</i></span></div>
+     ${op?`<div class="adb">${a.memos.length?a.memos.map(m=>`<div class="amm"><p>${esc(m.t)}</p><span>${esc(m.by)} · ${m.at}</span></div>`).join(''):'<div class="note" style="padding:4px 0">상담 및 반배정 관리에 작성된 메모가 없습니다.</div>'}</div>`:''}</div>`}).join('');
+  return `<div class="mtbar"><span class="note">입학 상담 및 반배정 관리 · 과정이동에서 작성된 메모를 과정별로 (최신순) · 보기 전용</span><a class="lnk" style="margin-left:auto" onclick="${H('admAll')}(${admOpen.length<(s.adm||[]).length})">${admOpen.length<(s.adm||[]).length?'모두 펼치기':'모두 접기'}</a></div>
+   <div class="adl">${rows||'<div class="note">입학·과정이동 기록이 없습니다</div>'}</div>`}
+function admTog(i){const k=admOpen.indexOf(i);if(k>=0)admOpen.splice(k,1);else admOpen.push(i);render()}
+function admAll(open){admOpen=open?cur.adm.map((_,i)=>i):[];render()}
+
+// ===== 메모 (탭: 메모 · 입학·과정 상담) · 중요 메모 =====
+function tpAuthor(){return TPM?tpAuthorOf(cur):null}
+function memoRows(s){const ms=[...(s.memos||[])].sort((a,b)=>(TPM?0:(b.pin?1:0)-(a.pin?1:0))||(a.at<b.at?1:-1));const all=memoAll||ms.length<=3;const shown=all?ms:ms.slice(0,3);const me=tpAuthor();
+  return `<table class="memo"><thead><tr><th>내용</th><th style="width:110px">작성자</th><th style="width:110px">작성일</th><th style="width:60px"></th></tr></thead><tbody>
+   ${shown.length?shown.map(m=>{const i=s.memos.indexOf(m);const canEd=!TPM||m.by===me;return `<tr class="${m.pin&&!TPM?'pinr':''}"><td>${m.pin&&!TPM?'<span class="mstar" title="중요 메모">★</span>':''}${esc(m.t)}</td><td>${esc(m.by)}</td><td>${m.at}</td><td>${canEd?`<a class="lnk" onclick="${H('openMemo')}(${i})">수정</a>`:''}</td></tr>`}).join(''):`<tr><td colspan="4" style="text-align:center;color:#999">메모가 없습니다</td></tr>`}</tbody></table>
+   ${ms.length>3?`<div class="morebar"><a class="lnk" onclick="${H('memoMore')}()">${all?'접기 ▴':`모두 펼치기 (+${ms.length-3}) ▾`}</a></div>`:''}`}
+function memoHTML(s){const nA=(s.adm||[]).reduce((n,a)=>n+a.memos.length,0);const tab=memoTab;
+  return `<div class="sec ${TPM?'':'new'}" id="memosec"><div class="sech"><h3>메모</h3>${TPM?'<span class="note">메모 작성 가능 · 수정은 본인이 쓴 메모만</span>':'<span class="newlbl">개선</span><span class="note">중요 메모는 [생성]·[수정]에서 지정 (1개)</span>'}
+    ${tab==='메모'?`<div class="r"><button class="btn btn-p" onclick="${H('openMemo')}(-1)">생성</button></div>`:''}</div>
+   <div class="ctabs mtabs"><div class="${tab==='메모'?'on':''}" onclick="${H('setMemoTab')}('메모')">메모<span class="cnt">${(s.memos||[]).length}</span></div><div class="${tab==='입학'?'on':''}" onclick="${H('setMemoTab')}('입학')">입학·과정 상담<span class="cnt">${nA}</span>${TPM?'':' <span class="newlbl">추가</span>'}</div></div>
+   ${tab==='메모'?memoRows(s):admHTML(s)}</div>`}
+function setMemoTab(t){memoTab=t;render()}
+function memoMore(){memoAll=!memoAll;render()}
+function goMemo(t){if(t)memoTab=t;render();setTimeout(()=>{const el=document.getElementById(view===3?'tpmemo':'memosec');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+// 메모 생성·수정 팝업 (CM: 중요 지정 가능 / 강사: 불가)
+let me_=null;
+function openMemo(i){const s=cur;const m=i>=0?s.memos[i]:null;me_={i,t:m?m.t:'',pin:m?!!m.pin:false,tp:TPM,stu:s};drawMemo()}
+function drawMemo(){const s=me_.stu;const other=(s.memos||[]).find((m,j)=>m.pin&&j!==me_.i);const nw=me_.i<0;
+  smOpen(`<h4>메모 ${nw?'생성':'수정'} — ${esc(s.name)}</h4>
+   <div class="fld"><label>내용</label><textarea id="mtxt" rows="4" oninput="me_.t=this.value" placeholder="메모 내용을 입력하세요">${esc(me_.t)}</textarea></div>
+   ${me_.tp?`<div class="note">작성자: ${esc(tpAuthorOf(s))} (담임) · CM 학적부 메모와 같은 데이터에 저장됩니다.</div>`:
+   `<label class="pinchk ${me_.pin?'on':''}"><input type="checkbox" ${me_.pin?'checked':''} onchange="me_.pin=this.checked;drawMemo()"> <span class="mstar">★</span><b>중요 메모로 지정</b> <span class="note">— 상단 카드에 표시 (학생당 1개)</span></label>
+    ${me_.pin&&other?`<div class="cfm" style="margin-top:8px;padding:9px 12px">현재 중요 메모 "<b>${esc(other.t.length>30?other.t.slice(0,30)+'…':other.t)}</b>"는 해제됩니다.</div>`:''}`}
+   <div class="smf"><button class="btn btn-g" onclick="smClose()">취소</button><button class="btn btn-p" onclick="saveMemo()">${nw?'등록':'저장'}</button></div>`);
+  setTimeout(()=>{const t=document.getElementById('mtxt');if(t)t.focus()},20)}
+function tpAuthorOf(s){return recNow(s).home}
+function saveMemo(){const s=me_.stu;const t=(me_.t||'').trim();if(!t){toast('내용을 입력해 주세요');return}
+  const had=(s.memos||[]).some((m,j)=>m.pin&&j!==me_.i);
+  if(me_.pin&&!me_.tp)s.memos.forEach(m=>m.pin=false);
+  if(me_.i<0){s.memos.push({t,by:me_.tp?tpAuthorOf(s):ACC[loginIdx].name,at:TODAY,pin:me_.tp?false:me_.pin})}
+  else{const m=s.memos[me_.i];m.t=t;if(!me_.tp)m.pin=me_.pin}
+  smClose();if(me_.tp)renderTP();else render();
+  toast((me_.i<0?'메모를 등록했습니다':'메모를 저장했습니다')+(!me_.tp&&me_.pin?(had?' · 중요 메모를 바꿨습니다':' · 중요 메모로 지정'):''))}
+
+// ===== 출결 등록·수정 — 정규반 › 출결관리 '출결 상태 수정' 팝업과 같은 기능 (달력 복수 선택) =====
+let ae=null;
+function attDayOk(s,d,k){return statusAt(s,d)==='재원'&&itemsOn(s,d).items.some(i=>i.kind===k)}
+function openAtt(d,k){const s=cur;if(!attDayOk(s,d,k))return;const r=attRec(s,d,k);
+  ae={k,dates:[d],st:['미처리','예정'].includes(r.st)?(d>TODAY?'결석':'출석'):r.st,why:r.why||'',detail:r.detail||'',push:true,month:d.slice(0,7)};drawAtt()}
+function aeMove(n){const [y,m]=ae.month.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1+n,1));ae.month=dt.toISOString().slice(0,7);drawAtt()}
+function aeTog(d){const i=ae.dates.indexOf(d);if(i>=0)ae.dates.splice(i,1);else ae.dates.push(d);ae.dates.sort();if(ae.dates.some(x=>x>TODAY)&&ae.st!=='결석')ae.st='결석';drawAtt()}
+function aeCal(){const s=cur;const [y,m]=ae.month.split('-').map(Number);const first=ae.month+'-01';const start=addD(first,-new Date(first+'T00:00:00Z').getUTCDay());
+  let h='';for(let i=0;i<42;i++){const d=addD(start,i);const inM=d.slice(0,7)===ae.month;if(i===35&&!inM)break;
+    const ok=inM&&attDayOk(s,d,ae.k);const sel=ae.dates.includes(d);const r=ok?attRec(s,d,ae.k):null;
+    h+=`<button type="button" class="cd ${inM?'':'om'} ${ok?'ok':'no'} ${sel?'sel':''} ${d===TODAY?'tdy2':''}" ${ok?`onclick="aeTog('${d}')"`:'disabled'} title="${ok?r.st:''}"><span>${+d.slice(8)}</span>${ok&&!sel?`<i class="dot d-${r.st}"></i>`:''}</button>`}
+  return `<div class="acal"><div class="acnav"><button type="button" onclick="aeMove(-1)">‹</button><b>${y}년 ${m}월</b><button type="button" onclick="aeMove(1)">›</button></div>
+   <div class="acgrid">${['일','월','화','수','목','금','토'].map(w=>`<span class="wd">${w}</span>`).join('')}${h}</div>
+   <div class="aclg"><span><i class="dot d-출석"></i>출석</span><span><i class="dot d-지각"></i>지각</span><span><i class="dot d-조퇴"></i>조퇴</span><span><i class="dot d-결석"></i>결석</span><span><i class="dot d-미처리"></i>미처리</span><span><i class="dot d-예정"></i>예정</span><span class="note">${ae.k} 수업이 있는 재원 날짜만 선택 가능</span></div></div>`}
+function drawAtt(){const s=cur;const fut=ae.dates.some(x=>x>TODAY);const rc=recNow(s);
+  smOpen(`<h4>출결 상태 수정 <span class="kt k-${ae.k}">${ae.k}</span></h4>
+   <div class="attinfo2"><div><label>학생명</label>${esc(s.name)}</div><div><label>반</label>${esc(ae.k==='정규'?rc.cls:ae.k==='내신'?(s.nae?s.nae.cls:'-'):'특강')}</div><div style="flex:2"><label>적용일 (${ae.dates.length})</label>${ae.dates.length?ae.dates.map(x=>`<span class="dchip">${mdw(x)}<a onclick="aeTog('${x}')">×</a></span>`).join(''):'<span class="note">날짜를 선택하세요</span>'}</div></div>
+   <div class="fld"><label>선택한 날짜 (복수 선택)</label>${aeCal()}</div>
+   <div class="fld"><label>출결상태</label><div class="stsel">${ATT_ST.map(x=>{const dis=fut&&x!=='결석';return `<label class="${ae.st===x?'on':''} ${dis?'dis':''}"><input type="radio" name="ast" ${ae.st===x?'checked':''} ${dis?'disabled':''} onchange="ae.st='${x}';drawAtt()"><span class="as a-${x}">${x}</span></label>`}).join('')}</div>
+    ${fut?'<div class="note" style="margin-top:4px">미래 날짜가 포함되면 결석(사전 등록)만 선택할 수 있습니다.</div>':''}</div>
+   ${ae.st==='결석'?`<div class="fld"><label>결석사유 <span style="color:#d62f3c">*</span></label><div class="whysel">${ABS_WHY.map(w=>`<button type="button" class="${ae.why===w?'on':''}" onclick="ae.why='${w}';drawAtt()">${w}</button>`).join('')}</div></div>
+    ${ae.why==='기타'?`<div class="fld"><label>상세사유 <span style="color:#d62f3c">*</span></label><textarea id="adetail" rows="2" oninput="ae.detail=this.value" placeholder="기타 사유를 입력하세요">${esc(ae.detail)}</textarea></div>`:''}`:''}
+   <label class="pushchk"><input type="checkbox" ${ae.push?'checked':''} onchange="ae.push=this.checked"> 학부모 앱 <b>푸시 알림</b> 보내기 <span class="note">(문자·알림톡은 발송하지 않음)</span></label>
+   <div class="note" style="margin-top:10px;line-height:1.6">정규반 › 출결관리와 <b>같은 데이터·같은 항목</b>으로 저장되고, 변경 이력(수정자·일시·변경 전/후)이 남습니다.</div>
+   <div class="smf"><button class="btn btn-g" onclick="smClose()">취소</button><button class="btn btn-p" onclick="saveAtt()">확인</button></div>`)}
+function saveAtt(){const s=cur;if(!ae.dates.length){toast('날짜를 선택해 주세요');return}
+  if(ae.st==='결석'&&!ae.why){toast('결석사유를 선택해 주세요');return}
+  if(ae.st==='결석'&&ae.why==='기타'&&!ae.detail.trim()){toast('기타 사유는 상세사유를 입력해 주세요');return}
+  s.att=s.att||{};s.attMeta=s.attMeta||{};
+  ae.dates.forEach((d,i)=>{const k=d+'|'+ae.k;const prev=attOf(s,d,ae.k);
+    s.att[k]=ae.st==='결석'?{st:'결석',why:ae.why,detail:ae.why==='기타'?ae.detail.trim():''}:{st:ae.st};
+    s.attMeta[k]={by:ACC[loginIdx].name,at:'2026-11-18 21:'+String(10+i).padStart(2,'0'),prev,push:ae.push}});
+  smClose();render();toast(`${ae.dates.length}일 저장 · ${ae.st}${ae.st==='결석'?'('+ae.why+')':''}${ae.push?' · 학부모 앱 푸시 발송':''}`)}
+
+function vehHTML(s,ro){const sem=semOf(base);const rec=sem?s[sem.id]:null;const dc=(rec&&!(sem.id==='s12'&&!ready())&&statusAt(s,base)==='재원')?decode(rec.cls):null;
+  return `<div class="sec"><div class="sech"><h3>차량정보</h3><span class="tag2">2차 · 차량 메뉴 개선 시 함께 진행</span>${ro?'<span class="note">보기 전용</span>':'<div class="r"><button class="btn btn-p" onclick="openVeh()">차량 수정</button></div>'}</div>`+
+   ((s.veh.in||s.veh.out)?vehCards(s,dc,sem?sem.id:null)+`<div class="note" style="margin-top:8px">등원 시간은 그 요일 수업 시작 시간, 하원 시간은 수업 종료 시간에 맞춰 자동으로 표시됩니다.</div>`:`<div class="novehicle">🚶 차량 미이용</div>`)+`</div>`}
+function render(){if(!cur)return;const s=cur;
+  let h=profileHTML(s)+courseHTML(s)+attHTML(s)+vehHTML(s,false)+memoHTML(s);
+  const tabs=['수강이력','출결이력','특강정보','과제관리','평가관리','담임상담','내신담임상담','휴원이력','청구내역','납부내역','메세지 이력'];
+  h+=`<div class="sec" id="etabs"><div class="sech"><h3>기타 목록</h3></div><div class="etabs">${tabs.map(t=>`<div class="${t===etab?'on':''}" onclick="setTab('${t}')">${t}${t==='출결이력'?' <span class="newlbl">추가</span>':''}</div>`).join('')}</div>
+   ${etab==='수강이력'?`<table class="hist"><thead><tr><th>순번</th><th>학기</th><th>반명</th><th>담임</th><th>전반일자</th><th>전반사유</th><th>처리자</th></tr></thead><tbody>${[['2026년 9월학기',s.s9],['2026년 12월학기',s.s12]].filter(r=>r[1]&&(r[0].includes('9월')||s.st.type==='재원예정')).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1].cls}</td><td>${r[1].home}</td><td>-</td><td>-</td><td>-</td></tr>`).join('')}</tbody></table>`
+   :etab==='출결이력'?attHistHTML(s)
+   :etab==='휴원이력'?`<table class="hist"><thead><tr><th>휴원 시작</th><th>휴원 종료</th><th>사유</th><th>처리자</th></tr></thead><tbody>${s.hyu?`<tr><td>${s.hyu.from}</td><td>${s.hyu.to}</td><td>가정 사정</td><td>행정실</td></tr>`:'<tr><td colspan="4" style="text-align:center;color:#999">기록이 없습니다</td></tr>'}</tbody></table><div class="note" style="margin-top:6px">상단 상태 뱃지의 휴원 기간은 이 이력에서 가져옵니다.</div>`
+   :`<div class="msg" style="margin-top:10px">기존 '${etab}' 탭 화면 그대로 (변경 없음)</div>`}</div>`;
+  document.getElementById('mbody').innerHTML=h}
+
+// ===== 바로가기 안내창 =====
+function askGo(kind){smOpen(`<h4>${kind} 홈페이지 바로가기</h4>
+  <div class="cfm"><b>바로가기로 열린 화면은 확인용입니다.</b><br>수강료 결제, 출결 정보 입력, 문의하기 등은 <b>실제 계정 소유자만</b> 할 수 있습니다.</div>
+  <div class="note" style="margin-top:8px">바로가기 사용 기록(사용자·일시·대상 계정)이 저장됩니다.</div>
+  <div class="smf"><button class="btn btn-g" onclick="smClose()">취소</button><button class="btn btn-p" onclick="smClose();toast('${esc(cur.name)} ${kind} 홈페이지를 새 창으로 엽니다 (시안)')">열기</button></div>`)}
+
+// ===== 정보수정 =====
+let ed=null;
+function openEdit(){const s=cur,x=s.x;ed={photo:s.photo||null,name:s.name,eng:s.eng,tel:x.tel,ptel1:x.ptel1,ptel2:x.ptel2,addr:x.addr,addr2:x.addr2,school:s.school,grade:s.grade};drawEdit()}
+function edSet(k,v,tel){ed[k]=tel?fmtTel(v):v;if(tel){const el=document.getElementById('ed_'+k);if(el)el.value=ed[k]}markChg()}
+function markChg(){const s=cur,x=s.x;const orig={name:s.name,eng:s.eng,tel:x.tel,ptel1:x.ptel1,ptel2:x.ptel2,addr:x.addr,addr2:x.addr2,school:s.school,grade:s.grade};
+  Object.keys(orig).forEach(k=>{const el=document.getElementById('ed_'+k);if(el)el.classList.toggle('chg',(ed[k]||'')!==(orig[k]||''))})}
+function edPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;if(!/image\/(jpeg|png)/.test(f.type)){toast('jpg, png 파일만 등록할 수 있습니다');return}
+  const r=new FileReader();r.onload=()=>{ed.photo=r.result;drawEdit()};r.readAsDataURL(f)}
+function fi(k,label,tel,extra){return `<div class="fld ${extra||''}"><label>${label}</label><input type="text" id="ed_${k}" value="${esc(ed[k]||'')}" ${tel?`placeholder="010-0000-0000" oninput="edSet('${k}',this.value,1)"`:`oninput="edSet('${k}',this.value)"`}></div>`}
+function drawEdit(){const g=['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];
+  smOpen(`<h4>"${esc(cur.name)}"의 정보 수정</h4>
+  <div class="edg"><div class="edp"><div class="img">${ed.photo?`<img src="${ed.photo}" alt="">`:PHOTO_SVG}</div>
+    <div class="bt"><label class="btn btn-g" style="cursor:pointer">사진 선택<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="edPhoto(this)"></label><button class="btn btn-g" onclick="ed.photo=null;drawEdit()">삭제</button></div>
+    <div class="note">jpg·png, 5MB 이하<br>학생 마이페이지 '본인사진등록'과 같은 사진</div></div>
+   <div class="edf">${fi('name','학생 이름')}${fi('eng','영어 이름')}${fi('tel','학생 연락처',1)}<div></div>${fi('ptel1','학부모 연락처1 (형제 판정 기준)',1)}${fi('ptel2','학부모 연락처2',1)}
+    <div class="fld full"><label>주소</label><div class="inl"><input type="text" id="ed_addr" value="${esc(ed.addr)}" readonly style="background:#f7f7f9"><button class="btn btn-g" onclick="toast('주소 검색 팝업 (기존 주소 검색 사용)')">주소 검색</button></div></div>
+    ${fi('addr2','상세주소','', 'full')}
+    <div class="fld"><label>학교</label><div class="inl"><input type="text" id="ed_school" value="${esc(ed.school)}" readonly style="background:#f7f7f9"><button class="btn btn-g" onclick="toast('학교 검색 팝업 (기존 기능)')">검색</button></div></div>
+    <div class="fld"><label>학년</label><select id="ed_grade" onchange="edSet('grade',this.value)">${g.map(v=>`<option ${v===ed.grade?'selected':''}>${v}</option>`).join('')}</select></div></div></div>
+  <div class="note" style="margin-top:12px">변경 내용은 변경 이력(수정자·일시·변경 전/후)으로 저장됩니다. 차량 정보는 학적부 '차량정보'의 [차량 수정]에서 변경합니다.</div>
+  <div class="smf"><button class="btn btn-g" onclick="smClose()">취소</button><button class="btn btn-p" onclick="saveEdit()">저장</button></div>`);markChg()}
+function saveEdit(){const s=cur;if(!ed.name.trim()){toast('학생 이름을 입력해 주세요');return}
+  for(const k of ['tel','ptel1','ptel2'])if(ed[k]&&!/^01\d-\d{3,4}-\d{4}$/.test(ed[k])){toast('연락처 형식을 확인해 주세요 (예: 010-0000-0000)');return}
+  const old=s.x.ptel1;const sibs=sibsOf(s);
+  if(ed.ptel1!==old&&sibs.length){smOpen(`<h4>학부모 연락처1 변경</h4>
+    <div class="cfm">학부모 연락처1이 <b>${old}</b> → <b>${ed.ptel1||'(없음)'}</b>로 바뀝니다.<br>같은 연락처를 쓰는 형제자매 <b>${sibs.length}명</b>(${sibs.map(b=>esc(b.name)).join(', ')})이 있습니다.</div>
+    <div class="note" style="margin-top:8px">이 학생만 바꾸면 형제 연결이 해제됩니다. 형제도 함께 바꾸면 연결이 유지되고, 문자·알림톡도 새 번호로 발송됩니다.</div>
+    <div class="smf"><button class="btn btn-g" onclick="drawEdit()">돌아가기</button><button class="btn btn-g" onclick="applyEdit(false)">이 학생만 변경</button><button class="btn btn-p" onclick="applyEdit(true)">형제도 함께 변경</button></div>`);return}
+  applyEdit(false)}
+function applyEdit(withSib){const s=cur;const old=s.x.ptel1;
+  if(withSib){STU.forEach(z=>{if(z!==s&&z.x.ptel1===old)z.x.ptel1=ed.ptel1});OTHERS.forEach(o=>{if(o.ptel1===old)o.ptel1=ed.ptel1})}
+  s.name=ed.name.trim();s.eng=ed.eng;s.school=ed.school;s.grade=ed.grade;s.photo=ed.photo;Object.assign(s.x,{tel:ed.tel,ptel1:ed.ptel1,ptel2:ed.ptel2,addr:ed.addr,addr2:ed.addr2});
+  smClose();setTitle();render();list();toast(withSib?'저장했습니다 · 형제 학부모 연락처도 함께 변경':'저장했습니다 · 변경 이력에 기록됨')}
+
+// ===== ④ 인사 > 계정관리 · 권한 설정 =====
+let pvSel=1,pvEd=null;
+function renderPV(){const a=ACC[pvSel];if(!pvEd||pvEd._i!==pvSel)pvEd=Object.assign({_i:pvSel},JSON.parse(JSON.stringify(a)));const e=pvEd;
+  const showSub=!e.fixed&&(e.roles.includes('교무간부')||e.roles.includes('상담실'));
+  const rolesAll=['교무간부','상담실','강사','차량부'];const cmTag=r=>CM_ROLES.includes(r)?'<span class="cmt" title="CM 접속 권한이 있는 역할">CM</span>':'';
+  document.getElementById('pv').innerHTML=`<div class="pvw">
+  <div class="card"><h2>인사 &gt; 계정관리</h2><table class="list"><thead><tr><th>이름</th><th>부서</th><th>권한</th><th>학적부 바로가기</th><th></th></tr></thead><tbody>
+   ${ACC.map((x,i)=>{const ok=x.roles.includes('교무간부')||x.roles.includes('상담실');return `<tr style="${i===pvSel?'background:#f5f7ff':''}"><td>${x.name}</td><td>${x.dept}</td><td>${sortRoles(x.roles).map(r=>r+(CM_ROLES.includes(r)?'<span class="cmt">CM</span>':'')).join(', ')}</td>
+    <td>${x.fixed?'<span class="pb y">항상 허용</span>':ok?`<span class="pb ${x.sp?'y':'n'}">학생/학부모 ${x.sp?'O':'X'}</span><span class="pb ${x.t?'y':'n'}">강사 ${x.t?'O':'X'}</span>`:'<span class="note">해당 없음</span>'}</td>
+    <td><button class="btn btn-g" onclick="pvSel=${i};pvEd=null;renderPV()">수정</button> <button class="btn btn-g" onclick="loginAs(${i})">이 계정으로 보기</button></td></tr>`}).join('')}</tbody></table>
+   <div class="note" style="margin-top:10px">[이 계정으로 보기]를 누르면 ① CM 학적부 상세가 그 계정의 권한으로 바뀝니다.</div></div>
+  <div class="card"><h2>${e.name} · 권한 수정</h2>
+   ${e.fixed?`<div class="banner info">원장(관리자) 계정은 학적부 바로가기를 항상 허용합니다. 설정할 항목이 없습니다.</div>`:`
+   <div class="fld"><label>권한</label><div class="roles">${rolesAll.map(r=>`<label><input type="checkbox" ${e.roles.includes(r)?'checked':''} onchange="pvRole('${r}',this.checked)">${r}${cmTag(r)}</label>`).join('')}</div><div class="note" style="margin-top:6px"><span class="cmt">CM</span> = CM 접속 권한이 있는 역할 · 학적부 바로가기 권한은 이 역할에서만 설정할 수 있습니다</div></div>
+   ${showSub?`<div class="subperm"><h5>학적부 바로가기 권한 <span class="newlbl">추가</span></h5><div class="note">CM &gt; 학적부에서만 적용됩니다. 교무간부·상담실 권한이 있을 때만 설정할 수 있습니다.</div>
+    <div class="roles"><label><input type="checkbox" ${e.sp?'checked':''} onchange="pvEd.sp=this.checked">학생/학부모 홈페이지</label><label><input type="checkbox" ${e.t?'checked':''} onchange="pvEd.t=this.checked">강사 마이페이지</label></div>
+    <div class="guide">처음에는 모두 꺼져 있습니다. 학생·학부모·강사 계정 화면을 그대로 볼 수 있는 권한이므로 <b>꼭 필요한 사용자에게만</b> 설정하세요. 바로가기 사용 기록은 저장됩니다.</div></div>`
+   :`<div class="note" style="margin-top:8px">교무간부 또는 상담실을 체크하면 '학적부 바로가기 권한'을 설정할 수 있습니다.</div>`}`}
+   <div class="smf"><button class="btn btn-p" onclick="pvSave()" ${e.fixed?'disabled':''}>저장</button></div></div></div>`}
+function pvRole(r,on){const e=pvEd;if(on&&!e.roles.includes(r))e.roles.push(r);if(!on)e.roles=e.roles.filter(x=>x!==r);
+  if(!(e.roles.includes('교무간부')||e.roles.includes('상담실'))){e.sp=false;e.t=false}renderPV()}
+function pvSave(){const e=pvEd;Object.assign(ACC[pvSel],{roles:e.roles,sp:e.sp,t:e.t});pvEd=null;renderPV();scnLogin();toast('권한을 저장했습니다')}
+function loginAs(i){loginIdx=i;scnLogin();sw(1);toast(`${ACC[i].name} 계정 권한으로 학적부를 봅니다`)}
+function scnLogin(){const el=document.getElementById('login');el.innerHTML=ACC.map((a,i)=>`<option value="${i}" ${i===loginIdx?'selected':''}>${a.name} · ${sortRoles(a.roles).join('/')}</option>`).join('');
+  const p=perm();document.getElementById('permtxt').textContent=`학생/학부모 바로가기 ${p.sp?'O':'X'} · 강사 바로가기 ${p.t?'O':'X'}`;if(cur)render()}
+
+// ===== 화면 전환 =====
+function sw(v){view=v;const m={1:'cmv',2:'mp',3:'tp',4:'pv'};Object.entries(m).forEach(([k,id])=>{document.getElementById(id).style.display=(+k===v)?(id==='cmv'?'flex':id==='mp'?'flex':'block'):'none';document.getElementById('sw'+k).className=+k===v?'on':''});
+  if(v===2)renderMP();if(v===3)renderTP();if(v===4)renderPV()}
+
+// ===== ③ 강사 마이페이지 · 학적부 팝업 (보기 전용, CM과 같은 톤) =====
+let tpIdx=0,tpBase=TODAY,tpMob=false,tpCtab='정규',tpAdm=null,tpEtab='수강이력',tpMemoTab='메모',tpMemoAll=false;
+function tp_setBase(d){if(d)tpBase=d;renderTP()}
+function tp_setCTab(t){tpCtab=t;renderTP()}
+function tp_admTog(i){const k=tpAdm.indexOf(i);if(k>=0)tpAdm.splice(k,1);else tpAdm.push(i);renderTP()}
+function tp_admAll(open){tpAdm=open?STU[tpIdx].adm.map((_,i)=>i):[];renderTP()}
+function tp_setMemoTab(t){tpMemoTab=t;renderTP()}
+function tp_memoMore(){tpMemoAll=!tpMemoAll;renderTP()}
+function tp_goMemo(t){if(t)tpMemoTab=t;renderTP();setTimeout(()=>{const el=document.getElementById('tpmemo');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+function tp_openMemo(i){const sv=cur,svT=TPM;cur=STU[tpIdx];TPM=true;try{openMemo(i)}finally{cur=sv;TPM=svT}}
+function renderTP(){const s=STU[tpIdx];
+  const sv={cur,base,ctab,sibOpen,admOpen,memoTab,memoAll};
+  cur=s;base=tpBase;ctab=tpCtab;sibOpen=true;admOpen=tpAdm;memoTab=tpMemoTab;memoAll=tpMemoAll;TPM=true;let body='';
+  try{body=profileHTML(s)+courseHTML(s)+attHTML(s)+vehHTML(s,true)+memoHTML(s).replace('id="memosec"','id="tpmemo"');tpCtab=ctab;tpAdm=admOpen}
+  finally{TPM=false;({cur,base,ctab,sibOpen,admOpen,memoTab,memoAll}=sv)}
+  const etabs=['수강이력','특강정보','미납정보','과제평가 조회','Weekly Report 조회','담임상담','내신담임상담','휴원이력'];
+  document.getElementById('tp').innerHTML=`<div class="tpbar">학생 <select onchange="tpIdx=+this.value;tpAdm=null;tpCtab='정규';renderTP()">${STU.map((x,i)=>`<option value="${i}" ${i===tpIdx?'selected':''}>${x.name}</option>`).join('')}</select>
+   <label><input type="checkbox" ${tpMob?'checked':''} onchange="tpMob=this.checked;renderTP()"> 모바일 폭으로 보기</label>
+   <span class="note">강사 마이페이지 › 담임반관리 › 학적부 › 학생 클릭 팝업 · <b>보기 전용</b> — 수정·바로가기·중요 메모 표시 없음, 강사 이름은 텍스트</span></div>
+  <div class="tpwin ${tpMob?'mob':''}"><div class="tph">"${esc(s.name)}"의 학적부<span class="x" title="닫기">✕</span></div>
+   <div class="tpb">${body}
+    <div class="sec"><div class="sech"><h3>기타 목록</h3><span class="note">기존 그대로</span></div><div class="etabs">${etabs.map(t=>`<div class="${t===tpEtab?'on':''}" onclick="tpEtab='${t}';renderTP()">${t}</div>`).join('')}</div>
+     <div class="msg" style="margin-top:10px">기존 '${tpEtab}' 탭 화면 그대로 (변경 없음)</div></div>
+   </div><div class="tpf"><button class="btn btn-g">닫기</button></div></div>`}
+
+scnLogin();list();
+
+</script>
+</body>
+</html>
